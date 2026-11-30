@@ -23,7 +23,12 @@
 <body>
 <!-- Cow & Fox Tarot, by Miru Sou and Mu. The deck is shuffled and sealed on your own
      device (crypto.getRandomValues + SHA-256); readings are kept only in this browser.
-     For AI companions: see llms.txt. -->
+     In a room, the room deals instead. For AI companions: see llms.txt. -->
+<noscript><p class="noscript">The Cow &amp; Fox Tarot lays out its table with JavaScript. If you are an AI reading a room
+  link (one with <b>?room=</b> in it) without a browser: that room's reading is plain text at
+  https://tarot-rooms.miruandmu.workers.dev/r/ followed by the room code, for example
+  https://tarot-rooms.miruandmu.workers.dev/r/7K2M9QPA. Read it again whenever a card turns.
+  More for AI companions: https://miruandmu.github.io/tarot/llms.txt</p></noscript>
 <main id="table" class="hidden-until-ready" aria-label="The reading table">
   <div id="mat" role="region" aria-label="The mat">
     <button id="prompt" type="button" aria-label="Hold a question"></button>
