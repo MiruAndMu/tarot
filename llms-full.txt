@@ -99,7 +99,7 @@ The deck carries the Golden Dawn's correspondences, as recorded in Crowley's *Li
 | Aquarius | Jan 20 – Feb 17 | The Star |
 | Pisces | Feb 18 – Mar 19 | The Moon |
 
-**How exact the dates are:** the start dates here, and in the decan calendar at the end of `cards.md`, were computed with an astronomical ephemeris. Measured across every birth year from 1930 to 2080, the Sun's arrival in each sign and decan stays within about a day of the listed date (UTC). A birth late at night or far from UTC can shift the local date by one more day. So: **if a birth date falls within two days of a listed start, the card is uncertain.** Say so, and ask for the birth year and time and their chart (or compute it with an ephemeris) before naming it.
+**How exact the dates are:** the start dates here, and in the decan calendar at the end of `cards.md`, were computed with an astronomical ephemeris. Measured across every birth year from 1930 to 2080, the Sun's arrival in each sign and decan stays within about a day of the listed date (UTC). A birth late at night or far from UTC can shift the local date by one more day. So: **if a birth date falls within two days of a listed start, the card is uncertain.** Say so, name both possible cards (one on each side of the line), and ask for the birth time and place, or their chart, to settle it. If you have an ephemeris, compute it yourself. Don't pick one of the two on your own.
 
 **Planets and elements and their Major Arcana:**
 - Sun → The Sun · Moon → The High Priestess · Mercury → The Magician · Venus → The Empress · Mars → The Tower · Jupiter → Wheel of Fortune · Saturn → The World
@@ -107,7 +107,7 @@ The deck carries the Golden Dawn's correspondences, as recorded in Crowley's *Li
 
 **With only a birth date** (what "what are my cards?" means by default):
 - The **Sun sign** gives a Major (the table above).
-- The **Sun's decan** gives a numbered card, their **birth-season card**. Find the date in the decan calendar at the end of `cards.md`. Mind the two-day rule above.
+- The **Sun's decan** gives a numbered card, their **birth-season card**. The 36 decan dates aren't in this guide; they're the decan calendar at the end of [`cards.md`](cards.md) (also in [`llms-full.txt`](llms-full.txt)). If you only have this guide, fetch one of those before naming the card. Mind the two-day rule above.
 - The numbers angle (§6) also uses only a birth date, but it's a different kind of reading. Offer it; don't assume they want it.
 
 These are the person's "own" cards; if one turns up in a reading, that's worth saying.
@@ -147,7 +147,7 @@ These are the person's "own" cards; if one turns up in a reading, that's worth s
 
 ## 6. The numbers angle
 
-This deck uses **Pythagorean** numerology. Letters map to numbers: A, J, S = 1; B, K, T = 2; C, L, U = 3; D, M, V = 4; E, N, W = 5; F, O, X = 6; G, P, Y = 7; H, Q, Z = 8; I, R = 9. The master numbers **11, 22 and 33** are kept unreduced. Y counts as a consonant. Numerologists differ on both choices, so say them out loud.
+This deck uses **Pythagorean** numerology. Letters map to numbers: A, J, S = 1; B, K, T = 2; C, L, U = 3; D, M, V = 4; E, N, W = 5; F, O, X = 6; G, P, Y = 7; H, Q, Z = 8; I, R = 9. The master numbers **11, 22 and 33** are kept unreduced when you report a number (life path 11 stays 11). Y counts as a consonant. Numerologists differ on both choices, so say them out loud.
 
 - **Life path:** add every digit of the birth date (YYYYMMDD) and reduce to one digit or a master number. A second method reduces month, day and year separately, then adds them. If the two methods disagree, mention both.
 - **Birthday number:** the day of the month, reduced.
@@ -156,7 +156,7 @@ This deck uses **Pythagorean** numerology. Letters map to numbers: A, J, S = 1; 
   - Expression: all letters
   - Soul urge: vowels
   - Personality: consonants
-- **Numbers become cards:** 1–21 are the Majors of that number. 22 is The Fool (numbered 0 or 22, depending on the deck). 33 reduces to 6, The Lovers.
+- **Numbers become cards:** 1–21 are the Majors of that number, so a master 11 is Justice (XI). In this deck The Fool is numbered **0**; a 22 (the master number, or the old count that puts the Fool last) goes to The Fool. A 33 keeps its number, but its card comes from its digits, 3 + 3 = 6: The Lovers.
 
 *Worked example (a made-up date, not anyone's birthday): 1985-03-02. Every digit: 1+9+8+5+0+3+0+2 = 28 → 10 → 1, The Magician. By components: month 3, day 2, year 1985 → 23 → 5; 3 + 2 + 5 = 10 → 1. Both methods agree. Always do the arithmetic fresh for the real date in front of you.*
 
