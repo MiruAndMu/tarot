@@ -17,6 +17,7 @@ const SHELL_PREFIX = 'arcana-shell:' + SCOPE + ':';
 const SHELL_VERSION = SHELL_PREFIX + 'v3';
 const ART = 'arcana-art:' + SCOPE;
 const ART_PATH = SCOPE + 'art/';
+const SOUND_PATH = SCOPE + 'sound/';   // the table's sounds: hashed names like the art, kept with it
 const FONTS = 'arcana-fonts';   // the same two Google fonts for any table: safe to share
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'seal.js', 'deck.json', 'manifest.webmanifest',
                'icon-180.png', 'icon-192.png', 'icon-512.png'];
@@ -37,7 +38,7 @@ self.addEventListener('fetch', (e) => {
     if (e.request.method !== 'GET') return;
     if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
 
-    if (url.origin === self.location.origin && url.pathname.startsWith(ART_PATH)) {
+    if (url.origin === self.location.origin && (url.pathname.startsWith(ART_PATH) || url.pathname.startsWith(SOUND_PATH))) {
         e.respondWith(caches.open(ART).then(async (c) => {
             const hit = await c.match(e.request);
             if (hit) return hit;

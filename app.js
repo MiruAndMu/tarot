@@ -308,16 +308,126 @@
         pr.style.top = ((geo.mh * 0.2 + b.h + geo.mh * 0.035)) + 'px';
     }
 
+    /* ------------------------------------------------------------ sound (11/30; silent until someone turns it on) */
+    // Sounds exist only when deck.json lists them (the Booth's masters, encoded by arcana.py export).
+    // Card sounds and music are separate choices, both off until chosen, remembered per browser.
+    // Browsers allow sound only after a tap or a key, so nothing ever plays by itself.
+    const Sound = (() => {
+        const LEVEL = { fx: 0.8, music: 0.45 };
+        let ctx = null, fxGain = null, musicGain = null, musicNode = null, musicStarting = false;
+        const buffers = {};
+        const has = () => !!(D && D.sounds && Object.keys(D.sounds).length);
+        const hasMusic = () => has() && !!D.sounds.music;
+        function context() {   // call from inside a tap or key handler
+            if (!ctx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return null;
+                ctx = new AC();
+                fxGain = ctx.createGain(); fxGain.gain.value = LEVEL.fx; fxGain.connect(ctx.destination);
+                musicGain = ctx.createGain(); musicGain.gain.value = 0; musicGain.connect(ctx.destination);
+            }
+            if (ctx.state === 'suspended' && !document.hidden) ctx.resume().catch(() => {});
+            return ctx;
+        }
+        function load(src) {
+            if (!buffers[src]) {
+                buffers[src] = fetch(src).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+                    .then((a) => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no)));
+                buffers[src].catch(() => { delete buffers[src]; });
+            }
+            return buffers[src];
+        }
+        function preload() {
+            if (!ctx || !has()) return;
+            for (const k of ['riffle', 'slide', 'flip', 'seal']) (D.sounds[k] || []).forEach((src) => load(src).catch(() => {}));
+        }
+        // a card sound, `delay` ms from now; a variation picked at random (Math.random is fine: it's not the deal)
+        async function play(kind, delay) {
+            if (!prefs.soundFx || !has() || !ctx || ctx.state !== 'running') return;
+            const list = D.sounds[kind];
+            if (!list || !list.length) return;
+            const at = ctx.currentTime + Math.max(0, (delay || 0) / 1000);
+            try {
+                const buf = await load(list[Math.floor(Math.random() * list.length)]);
+                const n = ctx.createBufferSource();
+                n.buffer = buf; n.connect(fxGain);
+                n.start(Math.max(at, ctx.currentTime));
+            } catch (e) { /* a missing sound never stops the table */ }
+        }
+        // The loop plays the music's own recorded length. AAC adds 2112 frames of priming at the
+        // start (and padding at the end); some browsers' decoders keep them, so skip the priming
+        // when the decoded audio is longer than the music, and never loop the padding.
+        async function musicOn() {
+            if (!prefs.soundMusic || !hasMusic() || !ctx || musicNode || musicStarting) return;
+            musicStarting = true;
+            try {
+                const m = D.sounds.music, buf = await load(m.src);
+                if (!prefs.soundMusic || musicNode) return;
+                const priming = buf.duration - m.seconds > 2112 / 48000 - 0.002 ? 2112 / 48000 : 0;
+                const n = ctx.createBufferSource();
+                n.buffer = buf; n.loop = true;
+                n.loopStart = priming; n.loopEnd = Math.min(buf.duration, priming + m.seconds);
+                n.connect(musicGain);
+                n.start(0, priming);
+                musicNode = n;
+                const t = ctx.currentTime;
+                musicGain.gain.cancelScheduledValues(t);
+                musicGain.gain.setValueAtTime(musicGain.gain.value, t);
+                musicGain.gain.linearRampToValueAtTime(LEVEL.music, t + 2.5);   // eases in, never jumps
+            } catch (e) { /* no music, no harm */ } finally { musicStarting = false; }
+        }
+        function musicOff() {
+            if (!musicNode || !ctx) return;
+            const n = musicNode, t = ctx.currentTime;
+            musicNode = null;
+            musicGain.gain.cancelScheduledValues(t);
+            musicGain.gain.setValueAtTime(musicGain.gain.value, t);
+            musicGain.gain.linearRampToValueAtTime(0, t + 0.8);
+            setTimeout(() => { try { n.stop(); } catch (e) { /* already stopped */ } }, 900);
+        }
+        // the first tap or key of a visit wakes the sound the person chose last time
+        function unlock() {
+            if (!has() || !(prefs.soundFx || prefs.soundMusic)) return;
+            if (!context()) return;
+            preload();
+            musicOn();
+        }
+        function toggle(which) {
+            if (which === 'music') prefs.soundMusic = !prefs.soundMusic; else prefs.soundFx = !prefs.soundFx;
+            savePrefs();
+            if ((prefs.soundFx || prefs.soundMusic) && context()) {
+                preload();
+                if (which === 'fx' && prefs.soundFx) play('flip');   // a soft "on"
+            }
+            if (prefs.soundMusic) musicOn(); else musicOff();
+        }
+        // a hidden page goes quiet; it comes back as it was
+        function visible(on) {
+            if (!ctx) return;
+            if (!on) ctx.suspend().catch(() => {});
+            else if (prefs.soundFx || prefs.soundMusic) ctx.resume().catch(() => {});
+        }
+        return { has, hasMusic, play, unlock, toggle, visible };
+    })();
+
     /* ------------------------------------------------------------ the margin */
     const ICON = {
         history: '<svg viewBox="0 0 16 16"><path d="M2 3.5c2-1 4-1 6 .5 2-1.5 4-1.5 6-.5v9c-2-1-4-1-6 .5-2-1.5-4-1.5-6-.5z"/><path d="M8 4v9"/></svg>',
         fresh: '<svg viewBox="0 0 16 16"><path d="M8 1.5l1.4 4.4 4.6.1-3.7 2.8 1.4 4.4L8 10.5l-3.7 2.7 1.4-4.4L2 6l4.6-.1z"/></svg>',
         about: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4.3M8 4.6v.4"/></svg>',
+        fx: '<svg viewBox="0 0 16 16"><path d="M2.5 6v4h2.6L8.5 13V3L5.1 6z"/><path class="on" d="M10.6 5.6a3.4 3.4 0 0 1 0 4.8M12.4 3.9a5.8 5.8 0 0 1 0 8.2"/><path class="off" d="M10.5 6l4 4M14.5 6l-4 4"/></svg>',
+        music: '<svg viewBox="0 0 16 16"><path d="M6 12.2V3.6l7-1.6v8.4"/><circle cx="4.4" cy="12.2" r="1.7"/><circle cx="11.4" cy="10.4" r="1.7"/><path class="off" d="M2 2l12 12"/></svg>',
     };
     const TOOL_LABEL = { history: 'Past readings', fresh: 'New reading', about: 'About this deck' };
-    const tools = (list) => '<div class="tools">' + list.map((k) =>
-        `<button type="button" class="tool" data-tool="${k}" aria-label="${TOOL_LABEL[k]}" title="${TOOL_LABEL[k]}">${ICON[k]}<span class="t">${TOOL_LABEL[k]}</span></button>`
-    ).join('') + '</div>';
+    // sound toggles say what they are and whether they're on
+    const toolLabel = (k) => k === 'fx' ? (prefs.soundFx ? 'Card sounds on; tap to turn off' : 'Card sounds off; tap to turn on')
+        : k === 'music' ? (prefs.soundMusic ? 'Music on; tap to turn off' : 'Music off; tap to turn on') : TOOL_LABEL[k];
+    const withSound = (list) => list.concat(Sound.has() ? (Sound.hasMusic() ? ['fx', 'music'] : ['fx']) : []);
+    const tools = (list) => '<div class="tools">' + withSound(list).map((k) => {
+        const on = k === 'fx' ? prefs.soundFx : k === 'music' ? prefs.soundMusic : null;
+        return `<button type="button" class="tool${on === false ? ' off' : ''}" data-tool="${k}" aria-label="${toolLabel(k)}" title="${toolLabel(k)}"` +
+               `${on === null ? '' : ` aria-pressed="${on}"`}>${ICON[k]}<span class="t">${toolLabel(k)}</span></button>`;
+    }).join('') + '</div>';
 
     function renderSide() {
         const side = $('side');
@@ -443,6 +553,7 @@
             });
             void mat.offsetWidth;
             slots.forEach((s, i) => {
+                Sound.play('slide', 560 + i * 110);   // each card lands about 0.56 s into its flight
                 s.style.transition = `transform .75s cubic-bezier(.2,.75,.25,1) ${i * 0.11}s`;
                 s.style.transform = '';
                 setTimeout(() => { s.style.transition = ''; s.style.pointerEvents = ''; }, 800 + i * 110);
@@ -484,7 +595,7 @@
                     // flip on the next frame; if frames are paused (some devices, hidden
                     // previews), flip anyway, so a turned card is never left face down
                     let done = false;
-                    const go = () => { if (!done) { done = true; flip(); } };
+                    const go = () => { if (!done) { done = true; Sound.play('flip'); flip(); } };
                     Promise.race([face.decode ? face.decode().catch(() => {}) : Promise.resolve(), wait(1500)])
                         .then(() => { requestAnimationFrame(go); setTimeout(go, 400); });
                 } else {
@@ -526,6 +637,8 @@
         if (!prev || opts.fresh) buildSlots(r, from);
         paint(r, prev, !!prev);
         renderSide();
+        // the last card of a live reading just turned and the seal opened true: one quiet sound
+        if (prev && !prev.complete && r.complete && window.ArcanaSeal.check(r, r.pin) === 'true') Sound.play('seal', 950);
         if (closeAt >= 0 && $('close').classList.contains('on')) openClose(closeAt);
     }
 
@@ -537,6 +650,7 @@
         const sp = spreadById(prefs.spread) || spreadById('us');
         const d = $('deck');
         d.classList.add('shuffling');
+        Sound.play('riffle');
         const t0 = Date.now();
         try {
             const j = await house.deal({ spread: sp.id, positions: sp.positions, question,
@@ -574,8 +688,8 @@
     // Was the last thing the person did a key press? Then focus moves into a dialog and back out with
     // them. A tap leaves focus alone, so Space keeps meaning "deal / turn the next card".
     let viaKeys = false;
-    document.addEventListener('keydown', () => { viaKeys = true; }, true);
-    document.addEventListener('pointerdown', () => { viaKeys = false; }, true);
+    document.addEventListener('keydown', () => { viaKeys = true; Sound.unlock(); }, true);
+    document.addEventListener('pointerdown', () => { viaKeys = false; Sound.unlock(); }, true);
     const openers = {};
     const focusables = (el) => [...el.querySelectorAll('button, input, textarea, a[href]')]
         .filter((x) => !x.disabled && x.getClientRects().length);
@@ -933,6 +1047,7 @@
         const tool = t.closest('[data-tool]');
         if (tool) {
             if (tool.dataset.tool === 'about') { location.href = 'about.html'; return; }
+            if (tool.dataset.tool === 'fx' || tool.dataset.tool === 'music') { Sound.toggle(tool.dataset.tool); return renderSide(); }
             return tool.dataset.tool === 'history' ? openHistory() : freshReading();
         }
         if (t.closest('[data-companion]')) return openCompanion();
@@ -1026,6 +1141,7 @@
     window.addEventListener('resize', relayout);
     window.addEventListener('orientationchange', () => setTimeout(layout, 250));
     document.addEventListener('visibilitychange', () => {
+        Sound.visible(!document.hidden);
         if (document.hidden) return;
         if (room && !room.up) roomRefresh();
         poll();
@@ -1077,7 +1193,9 @@
         if ('serviceWorker' in navigator && window.isSecureContext) {
             navigator.serviceWorker.register('sw.js').catch(() => { /* works without it, just slower */ });
             if (D) navigator.serviceWorker.ready.then((reg) => {
-                const keep = [D.mat, D.back.s, D.back.l].concat(...D.cards.map((c) => [c.art.s, c.art.l]));
+                const snd = D.sounds || {};
+                const keep = [D.mat, D.back.s, D.back.l].concat(...D.cards.map((c) => [c.art.s, c.art.l]),
+                    ...['riffle', 'slide', 'flip', 'seal'].map((k) => snd[k] || []), snd.music ? [snd.music.src] : []);
                 if (reg.active) reg.active.postMessage({ type: 'prune-art', keep });
             }).catch(() => {});
         }

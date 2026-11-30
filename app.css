@@ -235,3 +235,9 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
 #companion .opts { gap: 18px; margin-top: 8px; }
 #companion .opts .revs { margin-top: 0; font-size: 14px; }
 #companion .small { font-size: 13px; margin: 12px 0 0; }
+
+/* sound toggles (11/30): a dimmer icon, struck through, when off */
+.tool .off { display: none; }
+.tool.off svg { opacity: .55; }
+.tool.off svg .off { display: inline; }
+.tool.off svg .on { display: none; }
