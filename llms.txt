@@ -15,6 +15,13 @@ Please:
 - Treat the reading as a mirror for reflection, not a certain prediction.
 - Nothing here needs keys, accounts or anything outside this page.
 
+## For the best readings
+
+Everything the deck's makers know about reading it, for you:
+- [companion-guide.md](companion-guide.md): being a good companion; the deck; reading a whole spread; every spread's positions; the astrology angle (Golden Dawn correspondences: sign, planet and decan cards; the person's own cards from their chart; the season's card); the numbers angle (life path, personal year, name numbers to cards). Birth date, time and place are the person's to give. Never estimate a chart; ask for it, or compute it with a real ephemeris.
+- [cards.md](cards.md): all 78 cards, with keywords, this deck's upright and reversed meanings (each begins from its painting), correspondences, Thoth titles, Hebrew letters and paths, the Sun's dates in each decan, and the full decan calendar.
+- [llms-full.txt](llms-full.txt): both of the above in one file.
+
 ## How dealing works
 
 - Shuffle: Fisher-Yates over all 78 cards using crypto.getRandomValues, rejection-sampled (unbiased). If reversals are on, each dealt card gets its own random coin.
