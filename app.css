@@ -219,3 +219,19 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
 #companion input { width: 100%; font: italic 20px/1.3 var(--serif); color: var(--ivory); background: rgba(10, 19, 23, .85);
                    border: 1px solid var(--gold-line); border-radius: 12px; padding: 10px 14px; -webkit-user-select: text; user-select: text; }
 #companion .row { display: flex; gap: 12px; justify-content: center; margin-top: 14px; }
+
+/* rooms: the companion dialog's two ways, and the room's own side (public table) */
+#companion .ways { display: flex; justify-content: center; gap: 18px; margin: -2px 0 12px; }
+#companion .ways[hidden] { display: none; }
+#companion .ways button { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-dim);
+                          padding: 4px 2px; border-bottom: 1px solid transparent; }
+#companion .ways button[aria-pressed="true"] { color: var(--gold); border-bottom-color: var(--gold-line); }
+#companion .join { margin-top: 10px; align-items: center; }
+#companion .join input { flex: 1; min-width: 0; font-style: normal; letter-spacing: .14em; text-transform: uppercase; }
+#companion .join input::placeholder { letter-spacing: .04em; text-transform: none; font-style: italic; }
+#companion .code { text-align: center; font-weight: 600; font-size: 40px; letter-spacing: .16em; color: #f2d99a; line-height: 1.1;
+                   margin: 2px 0 4px; -webkit-user-select: all; user-select: all; }
+#companion .here { margin-bottom: 4px; }
+#companion .opts { gap: 18px; margin-top: 8px; }
+#companion .opts .revs { margin-top: 0; font-size: 14px; }
+#companion .small { font-size: 13px; margin: 12px 0 0; }

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="arcana-house" content="local">
+<meta name="arcana-rooms" content="https://tarot-rooms.miruandmu.workers.dev">
 <meta name="description" content="The Cow & Fox Tarot: a hand-made 78-card deck on a pond-blue mat. Your device shuffles and seals each deal; you turn the cards. Your readings stay in your browser.">
 <meta name="theme-color" content="#0a1317">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -69,15 +70,23 @@
 </section>
 
 <section id="companion" class="surface" role="dialog" aria-modal="true" aria-labelledby="companion-h">
+  <button class="x" type="button" data-close="companion" aria-label="Close">×</button>
   <div class="inner">
     <h2 id="companion-h">Read with a companion</h2>
-    <p>A friend beside you, or your own AI. They can turn cards from their own tab in this browser
-       (open this page with <b>?seat=companion</b>), or you can copy the reading for them as you go.</p>
-    <input id="companion-name" maxlength="40" aria-label="Your companion's name" placeholder="their name">
-    <div class="row">
-      <button class="pill" type="button" id="companion-none" aria-label="No companion">Just me</button>
-      <button class="pill solid" type="button" id="companion-keep" aria-label="Keep this companion">Keep it</button>
+    <div class="ways" id="companion-ways" hidden>
+      <button type="button" data-way="here" aria-pressed="true">in this browser</button>
+      <button type="button" data-way="room" aria-pressed="false">anywhere</button>
     </div>
+    <div id="companion-here">
+      <p>A friend beside you, or your own AI. They can turn cards from their own tab in this browser
+         (open this page with <b>?seat=companion</b>), or you can copy the reading for them as you go.</p>
+      <input id="companion-name" maxlength="40" aria-label="Your companion's name" placeholder="their name">
+      <div class="row">
+        <button class="pill" type="button" id="companion-none" aria-label="No companion">Just me</button>
+        <button class="pill solid" type="button" id="companion-keep" aria-label="Keep this companion">Keep it</button>
+      </div>
+    </div>
+    <div id="companion-room" hidden></div>
   </div>
 </section>
 

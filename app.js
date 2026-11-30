@@ -11,6 +11,10 @@
  *    A companion (a friend, or the person's own AI with browser control) can
  *    sit at the same table from another tab of the same browser:
  *    ?seat=companion, or the "turning as" switch in the margin.
+ *  - a room (public table, when <meta name="arcana-rooms"> names a room host):
+ *    the table moves into a room found by a short code, so people on any device,
+ *    and their AIs, read together. The room is the dealer, like the home server;
+ *    each browser still checks the seal itself and keeps its own copy at the end.
  * The page picks its house from <meta name="arcana-house" content="local">.
  */
 (function () {
@@ -45,9 +49,22 @@
     function seatName(who) {
         if (!LOCAL) return { mu: 'the cow', miru: 'the fox' }[who] || who;
         if (who === 'companion') return prefs.companion || 'your companion';
-        return WHO === 'companion' ? 'the reader' : 'you';
+        if (who === 'you') return WHO === 'companion' ? 'the reader' : 'you';
+        return who;   // someone in a room, by the name they gave
     }
     const NAME = new Proxy({}, { get: (_, who) => seatName(who) });
+
+    // Rooms: only the public table, only when the page names a room host.
+    // While building, a page on localhost can point at a local one: ?rooms=http://localhost:8787
+    const ROOMS = (() => {
+        if (!LOCAL) return '';
+        let base = ((document.querySelector('meta[name="arcana-rooms"]') || {}).content || '').trim();
+        const dev = params.get('rooms');
+        if (dev && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) base = dev;
+        return base.replace(/\/+$/, '');
+    })();
+    let room = null;      // { code, display, name, key, state, ws, up, at, retry }
+    let prevWho = null;   // the seat to return to on leaving a room
 
     let mode = 'setup';
     let question = '';
@@ -145,9 +162,64 @@
             },
             async reading(id) { const r = load().find((x) => x.id === id); if (!r) throw new Error('no such reading'); return { reading: pub(r) }; },
             async clear() { try { localStorage.removeItem(STORE); localStorage.removeItem(KEY + 'setAside'); } catch (e) { /* fine */ } },
+            // a finished reading from a room: this browser keeps its own copy (the room forgets)
+            keep(v, me) {
+                if (!v || !v.complete || !v.disclosure) return;
+                const rs = load();
+                if (rs.some((x) => x.id === v.id)) return;
+                const who = (n) => (n === me ? 'you' : n);
+                rs.push({ id: v.id, createdAt: v.createdAt, spread: v.spread, question: v.question || '', reversals: !!v.reversals,
+                          dealtBy: who(v.dealtBy), positions: v.positions.map((p) => p.label), cards: v.disclosure.cards,
+                          salt: v.disclosure.salt, seal: v.seal, turns: v.positions.map((p) => ({ by: who(p.turnedBy), at: p.turnedAt })) });
+                try { save(rs); } catch (e) { /* private mode: nothing to keep */ }
+            },
         };
     })();
-    const house = LOCAL ? LocalHouse : RemoteHouse;
+
+    // A room's house: the room deals and keeps the table; this browser follows it live.
+    const RoomHouse = (() => {
+        const kept = new Set();
+        let mineQ = {};   // the reader's own question, when it isn't shared, rides along on their screen only
+        try { mineQ = JSON.parse(sessionStorage.getItem('tarot.roomQuestions') || '{}'); } catch (e) { /* fine */ }
+        async function api(path, b) {
+            const h = { 'Content-Type': 'application/json' };
+            if (room.key) h['X-Reader-Key'] = room.key;
+            const r = await fetch(`${ROOMS}/api/rooms/${room.code}${path}`, { method: 'POST', headers: h, body: JSON.stringify(b || {}) });
+            const j = await r.json().catch(() => ({}));
+            if (r.status === 404) { roomGone('the room has closed'); throw new Error('the room has closed'); }
+            if (!r.ok) throw new Error(j.error || ('the room said ' + r.status));
+            return j;
+        }
+        function mine(v) {
+            if (!v) return v;
+            if (!v.question && mineQ[v.id]) v = Object.assign({}, v, { question: mineQ[v.id] });
+            if (v.complete && !kept.has(v.id)) { kept.add(v.id); LocalHouse.keep(v, room.name); }
+            return v;
+        }
+        return {
+            async deal(b) {
+                const share = !!prefs.shareQuestion;
+                const j = await api('/deal', { spread: b.spread, positions: b.positions, reversals: b.reversals,
+                                               question: share ? b.question : '', held: !share && !!b.question });
+                if (b.question && !share) {
+                    mineQ[j.reading.id] = b.question;
+                    try { sessionStorage.setItem('tarot.roomQuestions', JSON.stringify(mineQ)); } catch (e) { /* fine */ }
+                }
+                return { reading: mine(j.reading) };
+            },
+            async turn(b) { return { reading: mine((await api('/turn', { readingId: b.id, position: b.position, by: room.name })).reading) }; },
+            async current() {
+                if (room && !room.up && Date.now() - (room.at || 0) > 8000) await roomRefresh();
+                return { reading: room ? mine(room.state && room.state.reading) : null };
+            },
+            settings: (b) => api('/settings', b),
+            close: () => api('/close', {}),
+            readings: () => LocalHouse.readings(),
+            reading: (id) => LocalHouse.reading(id),
+            clear: () => LocalHouse.clear(),
+        };
+    })();
+    let house = LOCAL ? LocalHouse : RemoteHouse;
 
     const spreadById = (id) => D.spreads.find((s) => s.id === id);
     function spreadOf(r) {
@@ -225,15 +297,22 @@
 
     function renderSide() {
         const side = $('side');
+        if (mode === 'setup' && room && !room.key) {   // a guest: the reader deals
+            side.innerHTML = '<div class="side-h">A room</div>' +
+                `<div class="side-q">waiting for ${esc(room.state && room.state.room ? room.state.room.reader : 'the reader')} to deal</div>` +
+                roomPill() + tools(['history', 'about']);
+            $('deckcap').textContent = '';
+            return;
+        }
         if (mode === 'setup') {
             side.innerHTML = '<div class="side-h">Spreads</div><ul class="spreads">' +
                 D.spreads.map((s) => `<li><button type="button" data-spread="${esc(s.id)}" aria-pressed="${s.id === prefs.spread}" ` +
                     `aria-label="Spread: ${esc(s.name)}">${esc(s.name)}</button></li>`).join('') + '</ul>' +
                 `<button type="button" class="revs" data-revs aria-label="${prefs.reversals ? 'Reversals on' : 'Upright only'}">` +
                 `${prefs.reversals ? 'reversals on' : 'upright only'}</button>` +
-                (LOCAL ? `<button type="button" class="revs" data-companion aria-label="${prefs.companion ? 'Companion: ' + esc(prefs.companion) : 'Read with a companion'}">` +
+                (room ? roomPill() : LOCAL ? `<button type="button" class="revs" data-companion aria-label="${prefs.companion ? 'Companion: ' + esc(prefs.companion) : 'Read with a companion'}">` +
                          `${prefs.companion ? 'with ' + esc(prefs.companion) : 'read with a companion'}</button>` : '') +
-                (LOCAL && WHO === 'companion' ? '<div class="revs">seated as the companion</div>' : '') +
+                (LOCAL && !room && WHO === 'companion' ? '<div class="revs">seated as the companion</div>' : '') +
                 tools(LOCAL ? ['history', 'about'] : ['history']);
             $('deckcap').textContent = '';
             return;
@@ -241,7 +320,8 @@
         const r = shown, sp = spreadOf(r);
         const n = r.positions.length, turned = r.positions.filter((p) => p.turned).length;
         let html = `<div class="side-h">${esc(sp.name)}</div>`;
-        html += `<div class="side-q">${r.question ? '“' + esc(r.question) + '”' : '<span style="opacity:.7">no question, open hands</span>'}</div>`;
+        html += `<div class="side-q">${r.question ? '“' + esc(r.question) + '”'
+            : `<span style="opacity:.7">${r.held ? esc(by(r.dealtBy)) + (by(r.dealtBy) === 'you' ? ' are' : ' is') + ' holding a question' : 'no question, open hands'}</span>`}</div>`;
         html += `<div class="side-n">${turned === n ? 'every card turned' : turned + ' of ' + n + ' turned'}</div>`;
         html += `<div class="side-note">${esc(note)}</div>`;
         html += sealLine(r);
@@ -251,7 +331,8 @@
             ).join('') + '</ol>';
         }
         if (!following) html += '<div class="side-n">an earlier reading</div><button type="button" class="back-now" data-now aria-label="Back to now">back to now</button>';
-        if (LOCAL && prefs.companion) {
+        if (room) html += roomPill();
+        else if (LOCAL && prefs.companion) {
             const other = WHO === 'companion' ? 'you' : 'companion';
             html += `<button type="button" class="revs" data-seat="${other}" aria-label="Turn as ${other === 'you' ? (WHO === 'companion' ? 'the reader' : 'yourself') : esc(prefs.companion)}">` +
                     `turning as ${WHO === 'companion' ? esc(prefs.companion) : 'you'}</button>`;
@@ -277,6 +358,11 @@
     /* ------------------------------------------------------------ the prompt */
     function renderPrompt() {
         const pr = $('prompt');
+        if (room && !room.key) {
+            pr.innerHTML = `${esc(room.state && room.state.room ? room.state.room.reader : 'the reader')} will deal<small>the cards appear here</small>`;
+            pr.setAttribute('aria-label', 'Waiting for the reader to deal');
+            return;
+        }
         pr.innerHTML = question
             ? `<span class="q">“${esc(question)}”</span><small>then tap the deck</small>`
             : 'hold a question, or don’t<small>then tap the deck</small>';
@@ -328,17 +414,24 @@
                 const b = s.getBoundingClientRect();
                 const sc = flyFrom.width / b.width;
                 s.style.transition = 'none';
+                // no turning a card mid-flight: a tap (or an AI's click by label) lands on the mat instead
+                s.style.pointerEvents = 'none';
                 s.style.transform = `translate(${fc.x - (b.left + b.width / 2)}px, ${fc.y - (b.top + b.height / 2)}px) scale(${sc})`;
             });
             void mat.offsetWidth;
             slots.forEach((s, i) => {
                 s.style.transition = `transform .75s cubic-bezier(.2,.75,.25,1) ${i * 0.11}s`;
                 s.style.transform = '';
-                setTimeout(() => { s.style.transition = ''; }, 800 + i * 110);
+                setTimeout(() => { s.style.transition = ''; s.style.pointerEvents = ''; }, 800 + i * 110);
             });
         }
     }
     function lower(s) { return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+    // in a room where only the reader turns, a guest's face-down card says so
+    function turnHint() {
+        const st = room && room.state && room.state.room;
+        return st && !room.key && st.guestsMayTurn === false ? esc(st.reader) + ' turns' : 'tap to turn';
+    }
     function by(who) { return who === WHO ? 'you' : NAME[who]; }
 
     function paint(r, prev, animate) {
@@ -350,7 +443,7 @@
             if (!p.turned) {
                 slot.classList.add('ready');
                 slot.setAttribute('aria-label', `Turn card ${i + 1}: ${p.label}`);
-                if (lbl) lbl.innerHTML = `${esc(lower(p.label))}<small>tap to turn</small>`;
+                if (lbl) lbl.innerHTML = `${esc(lower(p.label))}<small>${turnHint()}</small>`;
                 return;
             }
             const card = D.cards[p.card];
@@ -416,6 +509,7 @@
     /* ------------------------------------------------------------ actions */
     async function deal() {
         if (busy || !D || mode !== 'setup') return;
+        if (room && !room.key) { err('the reader deals in this room'); return; }
         busy = true;
         const sp = spreadById(prefs.spread) || spreadById('us');
         const d = $('deck');
@@ -520,10 +614,13 @@
     }
 
     /* ------------------------------------------------------------ a companion (public table) */
-    function openCompanion() {
+    function openCompanion(way) {
         $('companion-name').value = prefs.companion;
+        if (ROOMS && $('companion-ways')) $('companion-ways').hidden = false;
+        setWay(way || (room ? 'room' : 'here'));
         open('companion');
-        setTimeout(() => $('companion-name').focus(), 50);
+        const hereSide = $('companion-here');
+        if (!room) setTimeout(() => { const f = hereSide && hereSide.hidden ? $('room-name') : $('companion-name'); if (f) f.focus(); }, 50);
     }
     function keepCompanion(name) {
         prefs.companion = (name || '').trim().slice(0, 40);
@@ -535,7 +632,7 @@
         const sp = spreadOf(r);
         const when = new Date(r.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
         const lines = [`Cow & Fox Tarot · a reading (${when})`, `Spread: ${sp.name}`,
-                       `Question: ${r.question ? '“' + r.question + '”' : 'none, open hands'}`, ''];
+                       `Question: ${r.question ? '“' + r.question + '”' : r.held ? 'the reader is holding one privately' : 'none, open hands'}`, ''];
         r.positions.forEach((p, i) => {
             if (!p.turned) { lines.push(`${i + 1}. ${p.label}: still face down`); return; }
             const c = D.cards[p.card];
@@ -543,13 +640,20 @@
                        (c.meaning ? ` · ${c.meaning.keys.join(', ')}` : ''));
             if (c.meaning) lines.push(`   ${p.reversed ? c.meaning.rev : c.meaning.up}`);
         });
-        lines.push('', `Dealt by my device's own randomness and sealed before anyone saw it (seal ${r.seal.slice(0, 12)}).` +
-                   (r.complete ? ' Every card is turned.' : ''),
+        lines.push('', `Dealt by ${room ? 'the room’s' : 'my device’s'} own randomness and sealed before anyone saw it (seal ${r.seal.slice(0, 12)}).` +
+                   (r.complete ? ' Every card is turned.' : ''));
+        if (room) lines.push(`The live table, as text (fetch it again to see new turns): ${ROOMS}/r/${room.code}`);
+        lines.push(
                    'If you are an AI reading with me: these are the cards on my table. Please read them as they are and don’t add others.');
         return lines.join('\n');
     }
     async function copyReading() {
-        const text = readingText(shown);
+        await copyText(readingText(shown));
+        note = 'copied: paste it to your AI';
+        renderSide();
+        clearTimeout(copyReading.t); copyReading.t = setTimeout(() => { note = ''; if (shown) renderSide(); }, 4000);
+    }
+    async function copyText(text) {
         try { await navigator.clipboard.writeText(text); }
         catch (e) {
             const ta = document.createElement('textarea');
@@ -558,9 +662,154 @@
             try { document.execCommand('copy'); } catch (e2) { /* nothing more to try */ }
             ta.remove();
         }
-        note = 'copied: paste it to your AI';
-        renderSide();
-        clearTimeout(copyReading.t); copyReading.t = setTimeout(() => { note = ''; if (shown) renderSide(); }, 4000);
+    }
+
+    /* ------------------------------------------------------------ rooms (public table) */
+    const CODE_ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';   // the room's alphabet: no I, L, O, U
+    function normCode(v) {
+        const c = String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/[IL]/g, '1').replace(/O/g, '0');
+        return c.length === 8 && [...c].every((ch) => CODE_ABC.includes(ch)) ? c : null;
+    }
+    const roomShow = (c) => c.slice(0, 4) + '-' + c.slice(4);
+    // the reader's key for each room they opened stays in this browser (it's what lets them deal)
+    function roomKeys() { try { return JSON.parse(localStorage.getItem('tarot.roomKeys') || '{}'); } catch (e) { return {}; } }
+    function saveRoomKey(code, key) {
+        const k = roomKeys();
+        if (key) k[code] = key; else delete k[code];
+        const codes = Object.keys(k);
+        while (codes.length > 12) delete k[codes.shift()];
+        try { localStorage.setItem('tarot.roomKeys', JSON.stringify(k)); } catch (e) { /* fine */ }
+    }
+    function roomPill() {
+        const n = room.state && room.state.room ? room.state.room.here.length : 0;
+        return `<button type="button" class="revs" data-companion aria-label="Room ${room.display}${n ? ', ' + n + ' at the table' : ''}">` +
+               `room · ${room.display}${n > 1 ? ' · ' + n + ' here' : ''}</button>`;
+    }
+    function roomConnect() {
+        if (!room) return;
+        clearTimeout(room.t);
+        try { if (room.ws) room.ws.close(1000); } catch (e) { /* fine */ }
+        const ws = new WebSocket(`${ROOMS.replace(/^http/, 'ws')}/api/rooms/${room.code}/ws?name=${encodeURIComponent(room.name)}`);
+        room.ws = ws;
+        ws.onopen = () => { if (room && room.ws === ws) { room.up = true; room.retry = 0; } };
+        ws.onmessage = (e) => {
+            if (!room || room.ws !== ws) return;
+            let m; try { m = JSON.parse(e.data); } catch (x) { return; }   // 'pong'
+            if (m.type === 'closed') return roomGone(m.why === 'the reader closed the room' && room.key ? 'you closed the room' : m.why);
+            if (m.state) roomState(m.state);
+        };
+        ws.onclose = (e) => {
+            if (!room || room.ws !== ws) return;
+            room.up = false;
+            if (e.code === 4000) return roomGone(e.reason || 'the room has closed');
+            // a sleeping phone drops the line; come back gently (and at once when the page is seen again)
+            if (!document.hidden) room.t = setTimeout(roomConnect, Math.min(15000, 1000 * 2 ** Math.min(4, room.retry++)));
+        };
+    }
+    function roomState(st) {
+        if (!room) return;
+        room.state = st; room.at = Date.now();
+        if (mode === 'setup') { renderPrompt(); renderSide(); }
+        else if (shown) paint(shown, shown, false);   // who may turn can change mid-reading
+        if ($('companion') && $('companion').classList.contains('on')) renderRoomPanel();
+        poll();
+    }
+    async function roomRefresh() {
+        if (!room) return;
+        try {
+            const r = await fetch(`${ROOMS}/api/rooms/${room.code}`, { cache: 'no-store' });
+            if (r.status === 404) return roomGone('the room has closed');
+            if (r.ok) { room.state = await r.json(); room.at = Date.now(); }
+        } catch (e) { /* offline for a moment */ }
+        if (room && !room.up && !document.hidden) roomConnect();
+    }
+    function enterRoom(code, name, key, st) {
+        if (room) { clearTimeout(room.t); try { if (room.ws) room.ws.close(1000); } catch (e) { /* fine */ } }
+        else prevWho = WHO;
+        room = { code, display: roomShow(code), name, key, state: st, up: false, at: Date.now(), retry: 0 };
+        WHO = name; house = RoomHouse;
+        try { sessionStorage.setItem('tarot.room', JSON.stringify({ code, name })); } catch (e) { /* fine */ }
+        shown = null; following = true;
+        house.current().then((j) => {
+            if (j.reading && j.reading.id !== dismissed) show(j.reading, { fresh: true });
+            else setMode('setup');
+        });
+        renderRoomPanel();
+        roomConnect();
+    }
+    function leaveRoom(why) {
+        if (!room) return;
+        const r = room; room = null;
+        clearTimeout(r.t);
+        try { if (r.ws) r.ws.close(1000, 'left'); } catch (e) { /* fine */ }
+        try { sessionStorage.removeItem('tarot.room'); } catch (e) { /* fine */ }
+        if (params.get('room')) history.replaceState(null, '', location.pathname);
+        house = LocalHouse; WHO = prevWho || 'you'; prevWho = null;
+        shown = null; following = true; closeAll();
+        setMode('setup');
+        if (why) err(why);
+    }
+    function roomGone(why) {
+        if (!room) return;
+        saveRoomKey(room.code, null);
+        leaveRoom(why || 'the room has closed');
+    }
+    async function openRoom(name) {
+        const r = await fetch(`${ROOMS}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || 'the room didn’t open');
+        saveRoomKey(j.code, j.key);
+        enterRoom(j.code, j.state.room.reader, j.key, j.state);
+    }
+    async function joinRoom(code, name) {
+        const c = normCode(code);
+        if (!c) throw new Error('a room code is eight letters and numbers');
+        const r = await fetch(`${ROOMS}/api/rooms/${c}`, { cache: 'no-store' });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(r.status === 404 ? 'no open room has that code' : (j.error || 'the room didn’t answer'));
+        const key = roomKeys()[c] || '';
+        let who = key ? j.room.reader : ((name || '').trim().slice(0, 40) || 'a guest');
+        if (!key && who === j.room.reader) who = (who + ' (guest)').slice(0, 40);
+        enterRoom(c, who, key, j);
+    }
+    function setWay(way) {
+        if (!$('companion-room')) return;
+        const room_ = way === 'room';
+        $('companion-here').hidden = room_;
+        $('companion-room').hidden = !room_;
+        $('companion').querySelectorAll('[data-way]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.way === way)));
+        if (room_) renderRoomPanel();
+    }
+    function renderRoomPanel() {
+        const el = $('companion-room');
+        if (!el) return;
+        if (!room) {
+            el.innerHTML = '<p>Anyone, anywhere: a friend far away, or an AI that can use a browser. Open a room and share its code.</p>' +
+                `<input id="room-name" maxlength="40" aria-label="Your name" placeholder="your name" autocomplete="off" value="${esc(prefs.roomName || '')}">` +
+                '<div class="row"><button type="button" class="pill solid" data-room-open aria-label="Open a room">Open a room</button></div>' +
+                '<div class="row join"><input id="room-code" maxlength="9" aria-label="Room code" placeholder="or a room code" ' +
+                'autocapitalize="characters" autocomplete="off" spellcheck="false">' +
+                '<button type="button" class="pill" data-room-join aria-label="Join the room">Join</button></div>';
+            return;
+        }
+        const st = room.state && room.state.room, reader = !!room.key;
+        const here = st ? st.here : [];
+        el.innerHTML = `<div class="code" aria-label="Room code ${room.display}">${room.display}</div>` +
+            `<p class="here">${here.length ? 'at the table: ' + here.map(esc).join(', ') : 'nobody at the table yet'}</p>` +
+            '<div class="row"><button type="button" class="pill solid" data-room-copy="link" aria-label="Copy the room link">copy the link</button>' +
+            '<button type="button" class="pill" data-room-copy="ai" aria-label="Copy a link for a chat AI">link for a chat AI</button></div>' +
+            (reader ? '<div class="row opts">' +
+                `<button type="button" class="revs" data-room-turns aria-label="${st && st.guestsMayTurn ? 'Guests may turn cards; tap so only you turn them' : 'Only you turn cards; tap to let guests turn them'}">` +
+                `${st && st.guestsMayTurn ? 'guests may turn cards' : 'only you turn cards'}</button>` +
+                `<button type="button" class="revs" data-room-q aria-label="${prefs.shareQuestion ? 'Your question is shared; tap to keep it private' : 'Your question stays private; tap to share it'}">` +
+                `${prefs.shareQuestion ? 'your question is shared' : 'your question stays private'}</button></div>` : '') +
+            `<div class="row"><button type="button" class="pill" data-room-leave aria-label="${reader ? 'Close the room' : 'Leave the room'}">${reader ? 'close the room' : 'leave the room'}</button></div>` +
+            `<p class="small">${reader ? 'the room erases itself a day after the last turn, or when you close it' : 'seated as ' + esc(room.name)}</p>`;
+    }
+    async function roomAct(fn) {
+        if (busy) return;
+        busy = true;
+        try { await fn(); } catch (e) { err(e.message); } finally { busy = false; }
     }
 
     /* ------------------------------------------------------------ following the table together */
@@ -596,7 +845,7 @@
         // keyboard activation (detail 0) keeps focus where the person put it
         const slot = t.closest('.slot'); if (slot) { if (ev.detail > 0) slot.blur(); return turn(+slot.dataset.i); }
         if (t.closest('#deck')) { if (ev.detail > 0) $('deck').blur(); return deal(); }
-        if (t.closest('#prompt')) return openAsk();
+        if (t.closest('#prompt')) return (room && !room.key) ? undefined : openAsk();
         const sp = t.closest('[data-spread]');
         if (sp) { prefs.spread = sp.dataset.spread; savePrefs(); return renderSide(); }
         if (t.closest('[data-revs]')) { prefs.reversals = !prefs.reversals; savePrefs(); return renderSide(); }
@@ -606,6 +855,33 @@
             return tool.dataset.tool === 'history' ? openHistory() : freshReading();
         }
         if (t.closest('[data-companion]')) return openCompanion();
+        const way = t.closest('[data-way]'); if (way) return setWay(way.dataset.way);
+        if (t.closest('[data-room-open]')) {
+            const name = ($('room-name').value || '').trim().slice(0, 40);
+            prefs.roomName = name; savePrefs();
+            return roomAct(() => openRoom(name));
+        }
+        if (t.closest('[data-room-join]')) {
+            const name = ($('room-name').value || '').trim().slice(0, 40);
+            prefs.roomName = name; savePrefs();
+            return roomAct(() => joinRoom($('room-code').value, name));
+        }
+        const rc = t.closest('[data-room-copy]');
+        if (rc && room) {
+            const link = rc.dataset.roomCopy === 'ai' ? `${ROOMS}/r/${room.code}` : `${location.origin}${location.pathname}?room=${room.code}`;
+            return copyText(link).then(() => { rc.textContent = 'copied'; setTimeout(renderRoomPanel, 1600); });
+        }
+        if (t.closest('[data-room-turns]') && room && room.key) {
+            const may = !(room.state && room.state.room && room.state.room.guestsMayTurn);
+            return roomAct(async () => { const j = await RoomHouse.settings({ guestsMayTurn: may }); if (j.state) roomState(j.state); });
+        }
+        if (t.closest('[data-room-q]')) { prefs.shareQuestion = !prefs.shareQuestion; savePrefs(); return renderRoomPanel(); }
+        const lv = t.closest('[data-room-leave]');
+        if (lv && room) {
+            if (!room.key) return leaveRoom('you left the room');
+            if (!lv.dataset.armed) { lv.dataset.armed = '1'; lv.textContent = 'tap again to close it for everyone'; return; }
+            return roomAct(async () => { await RoomHouse.close(); roomGone('you closed the room'); });
+        }
         const seat = t.closest('[data-seat]'); if (seat) { setSeat(seat.dataset.seat); return renderSide(); }
         if (t.closest('[data-copy]')) return copyReading();
         const clr = t.closest('[data-clear]');
@@ -638,7 +914,13 @@
             return;
         }
         if ($('companion') && $('companion').classList.contains('on')) {
-            if (e.key === 'Enter') { e.preventDefault(); keepCompanion($('companion-name').value); }
+            const roomSide = $('companion-room') && !$('companion-room').hidden;
+            if (e.key === 'Enter' && roomSide) {
+                e.preventDefault();
+                const b = document.activeElement && document.activeElement.id === 'room-code'
+                    ? document.querySelector('[data-room-join]') : document.querySelector('[data-room-open]');
+                if (b) b.click();
+            } else if (e.key === 'Enter') { e.preventDefault(); keepCompanion($('companion-name').value); }
             if (e.key === 'Escape') close('companion');
             return;
         }
@@ -659,7 +941,11 @@
     const relayout = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(layout); };
     window.addEventListener('resize', relayout);
     window.addEventListener('orientationchange', () => setTimeout(layout, 250));
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) return;
+        if (room && !room.up) roomRefresh();
+        poll();
+    });
     // the public table: a companion's tab writes to this browser's storage, so listen for it
     if (LOCAL) window.addEventListener('storage', (e) => {
         if (e.key === 'tarot.readings.v1') poll();
@@ -675,9 +961,28 @@
             $('rotate-img').src = D.back.s;
             layout();
             renderPrompt();
-            const cur = (await house.current()).reading;
-            if (cur && !cur.complete && cur.id !== dismissed) show(cur, { fresh: true });
-            else { if (cur && cur.complete) setAside(cur.id); setMode('setup'); }
+            if (ROOMS) {
+                let was = null;
+                try { was = JSON.parse(sessionStorage.getItem('tarot.room') || 'null'); } catch (e) { /* fine */ }
+                const asked = normCode(params.get('room'));
+                const code = asked || (was && was.code);
+                const known = code && ((was && was.code === code) || roomKeys()[code]);
+                const name = params.get('name') || (was && was.code === code ? was.name : '');
+                if (code && (known || name)) {
+                    await joinRoom(code, name).catch((e) => { err(e.message); try { sessionStorage.removeItem('tarot.room'); } catch (x) { /* fine */ } });
+                } else if (code) {
+                    // arrived by a shared link: the dialog asks their name, with the code filled in
+                    setMode('setup');
+                    openCompanion('room');
+                    $('room-code').value = roomShow(code);
+                }
+                setInterval(() => { if (room && room.up) { try { room.ws.send('ping'); } catch (e) { /* fine */ } } }, 25000);
+            }
+            if (!room) {
+                const cur = (await house.current()).reading;
+                if (cur && !cur.complete && cur.id !== dismissed) show(cur, { fresh: true });
+                else { if (cur && cur.complete) setAside(cur.id); setMode('setup'); }
+            }
         } catch (e) {
             if (D) { layout(); setMode('setup'); }
             err('The table couldn’t reach the house: ' + e.message);

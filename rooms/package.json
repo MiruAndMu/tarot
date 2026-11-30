@@ -1,0 +1,15 @@
+{
+  "name": "cow-and-fox-tarot-rooms",
+  "private": true,
+  "description": "Rooms for the Cow & Fox Tarot: a Cloudflare Worker that deals, seals and relays a shared reading by room code.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node --test test/*.test.js",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.1"
+  }
+}

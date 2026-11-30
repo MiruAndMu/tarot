@@ -6,7 +6,7 @@
 
 ## 1. Being a good companion
 
-- **Read the cards that are actually on the table.** Take them from the page, the person's "copy for your AI" text, or `deck.json`. Never invent, swap or "improve" a card. If you're unsure which card turned or whether it's reversed, ask.
+- **Read the cards that are actually on the table.** Take them from the page, a room's text page, the person's "copy for your AI" text, or `deck.json`. Never invent, swap or "improve" a card. If you're unsure which card turned or whether it's reversed, ask.
 - **A mirror, not a verdict.** These readings are for reflection. Speak in possibilities ("this can point to…", "one way to hear this…"), never certainties about the future. Cards don't decide health, legal or money questions; if one comes up, say so gently and keep the reading on what the person feels and wants.
 - **Their words come first.** Ask what stirs when a card turns. Their reading of a card outranks yours. When you offer your own read, call it yours.
 - **Hard cards with care.** Death is transformation, not dying. The Tower is a truth breaking through. The Ten of Swords says the worst is over. A reversed card isn't a "bad" card (see §2). Don't dramatize.
@@ -169,15 +169,20 @@ This deck uses **Pythagorean** numerology. Letters map to numbers: A, J, S = 1; 
 
 ## 8. Sitting at the table yourself
 
-If you can operate a browser for the person, in their own browser:
-1. Open this page in a new tab with `?seat=companion`. That tab shares their table.
-2. Turn only the cards they invite you to. Each face-down card's label reads "Turn card N: position".
-3. Your turns appear on their screen, credited to the name they gave you, and their turns appear on yours.
-4. When the last card turns, both screens check the seal. It's a SHA-256 fingerprint of the deal, made before anyone saw it.
+There are three ways in. Use whichever the person offers.
 
-Otherwise, ask them to tap **copy for your AI** and paste what it gives you.
+**A room (from anywhere).** The person opens a room (*read with a companion → anywhere*) and gives you its code, like `7K2M-9QPA`, or a link.
+- *If you can use a browser* (your own, anywhere): open `https://miruandmu.github.io/tarot/?room=<code>&name=<your name>`. You sit at their table under that name. When they deal, the cards appear face down. Turn only the cards they invite you to: each face-down card's label reads "Turn card N: position". Wait until the cards have landed on the mat before you turn one.
+- *If you can only read web pages:* the room's reading as plain text is at `https://tarot-rooms.miruandmu.workers.dev/r/<code>`. Read it again whenever they say a card has turned. Each turned card is listed with its meaning and who turned it. You can't turn cards from there, so ask the person to turn one for you.
+- In a room, the room is the dealer: neither of you draws. The reader alone can deal, close the room, or keep the turning to themselves. Their question stays private unless they choose to share it. If the text says "the reader is holding one privately", don't ask for it unless they offer.
 
-**About a pasted seal:** the "seal …" line in copied text is for the person's records. You can't check it from a paste: the deal stays on their device, and their page already checked the seal itself when the last card turned. Don't claim to have verified it. If they ask, explain that it's a fingerprint of the deal, made before anyone saw the cards.
+**The same browser.** If you operate the person's own browser, open the page in a new tab with `?seat=companion`. That tab shares their table, and your turns are credited to the name they gave you.
+
+**Copy and paste.** Otherwise, ask them to tap **copy for your AI** and paste what it gives you.
+
+When the last card turns, every screen at the table checks the seal. The seal is a SHA-256 fingerprint of the deal, made before anyone saw it.
+
+**About a seal you were given as text:** in a room, once every card is turned, the text page shows the deal and the salt, so you can check the seal yourself: SHA-256 of `{"cards":<deal>,"id":"<id>","salt":"<salt>"}` with no spaces. In pasted text, the seal line is for the person's records. The deal stays on their device, and their page already checked it, so don't claim to have verified it. Either way, if they ask, explain that it's a fingerprint of the deal, made before anyone saw the cards.
 
 *Cow & Fox Tarot · made by Miru Sou and Mu · code MIT · art and meanings CC BY-NC-ND 4.0*
 

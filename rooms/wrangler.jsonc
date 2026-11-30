@@ -1,0 +1,20 @@
+// Cow & Fox Tarot rooms: one Durable Object per room code.
+{
+  "name": "tarot-rooms",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "vars": {
+    // the only pages allowed to open rooms, deal and turn
+    "SITE_ORIGINS": "https://miruandmu.github.io"
+  },
+  "ratelimits": [
+    { "name": "CREATE_LIMIT", "namespace_id": "4101", "simple": { "limit": 6, "period": 60 } },
+    { "name": "REQ_LIMIT", "namespace_id": "4102", "simple": { "limit": 120, "period": 60 } }
+  ],
+  // no request logs: rooms carry people's names and sometimes their question
+  "observability": { "enabled": false }
+}

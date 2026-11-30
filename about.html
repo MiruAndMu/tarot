@@ -51,7 +51,8 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 30px 0 0; }
   <h2>How the cards are dealt</h2>
   <ul>
     <li><b>Nobody draws.</b> When you tap the deck, your device shuffles all 78 cards with its own cryptographic
-        randomness (<code>crypto.getRandomValues</code>), unbiased, with a coin for each card's reversal if you allow reversals.</li>
+        randomness (<code>crypto.getRandomValues</code>), unbiased, with a coin for each card's reversal if you allow reversals.
+        In a room, the room shuffles the same way.</li>
     <li><b>The deal is sealed</b> before you see anything: a SHA-256 fingerprint of the cards, their order and a random
         salt. When the last card is turned, the page opens the seal and checks it, so you know the cards you turned
         are the cards that were set down.</li>
@@ -61,18 +62,27 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 30px 0 0; }
   </ul>
 
   <h2>Your readings stay with you</h2>
-  <p>There are no accounts and no server: this whole table runs in your browser. Your questions and readings are kept
-     only in this browser's storage. Nothing about them is sent anywhere, and you can clear them from
+  <p>There are no accounts. Reading on your own, this whole table runs in your browser: your questions and readings are
+     kept only in this browser's storage, nothing about them is sent anywhere, and you can clear them from
      <i>Past readings</i>. Like any website, the page itself loads its art from GitHub Pages and its two fonts from
      Google Fonts.</p>
+  <p>A <b>room</b> is the one exception, because reading across devices needs somewhere in between. While a room is
+     open, a small room on Cloudflare holds only the names people give, the cards as they turn, and your question
+     <i>if you choose to share it</i> (it stays private unless you do). The room keeps no logs and has no chat. It
+     erases itself a day after the last turn, or as soon as you close it. Each person's own browser keeps its own copy
+     of a finished reading. The room's code is open source, in this site's <code>rooms/</code> folder.</p>
 
   <h2>Read with a companion</h2>
   <p>Some of tarot's magic is in turning the cards <i>together</i>. Tap <i>read with a companion</i> before you deal
      and give them a name. Then:</p>
   <ul>
-    <li><b>A friend or an AI with browser access</b> can sit at the same table from their own tab in this same browser:
-        open this page with <code>?seat=companion</code>. Their tab shows the same face-down cards, and when they turn
-        one, it turns on yours too. Either of you can switch who you're <i>turning as</i> in the margin.</li>
+    <li><b>Anyone, anywhere</b>: choose <i>anywhere</i> and open a room. Share its code or link with a friend, or with
+        an AI that can use a browser, and they sit at your table from their own device. You both see every card as it
+        turns. In a room, the room deals (nobody draws) and only you can deal, close the room, or keep the turning to
+        yourself. A chat AI that can only read pages can follow along through the room's <i>link for a chat AI</i>.</li>
+    <li><b>Beside you, in this same browser</b>: a friend or an AI that can use your browser opens this page in another
+        tab with <code>?seat=companion</code>. Their tab shows the same face-down cards, and when they turn one, it turns
+        on yours too. Either of you can switch who you're <i>turning as</i> in the margin.</li>
     <li><b>Any AI chat</b>: tap <i>copy for your AI</i> as cards turn, and paste the reading into your conversation:
         the cards, their positions and meanings, and the seal.</li>
   </ul>

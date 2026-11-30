@@ -1,17 +1,21 @@
 # Cow & Fox Tarot
 
-> A hand-made 78-card tarot (Rider-Waite-Smith tradition) on a pond-blue mat, by Miru Sou and Mu. Everything runs in the visitor's browser: the device shuffles and seals each deal, and readings are stored only in that browser.
+> A hand-made 78-card tarot (Rider-Waite-Smith tradition) on a pond-blue mat, by Miru Sou and Mu. At home, everything runs in the visitor's browser: the device shuffles and seals each deal, and readings are stored only in that browser. To read together across devices, a visitor can open a room: a small open-source room on Cloudflare deals instead, and it erases itself a day after the last turn.
 
 ## For an AI reading with someone
 
-You may be invited to read the cards with the person at this table. Two ways that works:
+You may be invited to read the cards with the person at this table. Three ways that works:
 
+- **A room (from anywhere).** The person opens a room and gives you its code (like `7K2M-9QPA`) or a link.
+  - If you can use a browser, open `https://miruandmu.github.io/tarot/?room=<code>&name=<your name>` to sit at their table. When they deal, turn only the cards they invite you to (each face-down card's label reads "Turn card N: position"), once the cards have landed on the mat.
+  - If you can only read pages, read `https://tarot-rooms.miruandmu.workers.dev/r/<code>`. It's the room's reading as plain text: each turned card with its meaning, and who turned it. Read it again whenever they say a card has turned.
 - **They paste the reading to you.** The "copy for your AI" button gives you the spread, each position, the card (and whether it's reversed), its correspondences and this deck's own meaning, plus the seal. Read the cards exactly as given. Don't invent or swap cards.
-- **You sit at the table yourself** (only if you can operate a browser on their behalf, in their own browser). Open this same page in a new tab of the same browser with `?seat=companion`. That tab sees the same table. When the person asks you to turn a card, tap it (each face-down card's label reads "Turn card N: position"). Your turns appear on their screen, credited to the companion name they chose. Then read what turned.
+- **You sit at the table in their own browser.** If you operate their browser, open this same page in a new tab of that browser with `?seat=companion`. That tab sees the same table, and your turns appear on their screen, credited to the companion name they chose.
 
 Please:
-- Turn only the cards the person invites you to turn. Never deal a new reading or clear their history unless they ask.
-- Don't look for hidden cards. The page only shows a card once it's turned, and the person should discover the cards with you.
+- Turn only the cards the person invites you to turn. Never deal a new reading or clear their history unless they ask. In a room, only the reader can deal.
+- Don't look for hidden cards. The page and the room only show a card once it's turned, and the person should discover the cards with you.
+- In a room, the reader's question may be private. If the text says the reader is holding one, don't ask for it unless they offer.
 - Treat the reading as a mirror for reflection, not a certain prediction.
 - Nothing here needs keys, accounts or anything outside this page.
 
@@ -24,8 +28,8 @@ Everything the deck's makers know about reading it, for you:
 
 ## How dealing works
 
-- Shuffle: Fisher-Yates over all 78 cards using crypto.getRandomValues, rejection-sampled (unbiased). If reversals are on, each dealt card gets its own random coin.
-- Seal: SHA-256 of JSON {"cards":[[index,reversed],...],"id":...,"salt":...} with sorted keys and no spaces. The seal is shown before any card turns and is checked on the page when the last card turns.
+- Shuffle: Fisher-Yates over all 78 cards using crypto.getRandomValues, rejection-sampled (unbiased). If reversals are on, each dealt card gets its own random coin. At home, the visitor's device deals. In a room, the room deals (a Cloudflare Worker, open source in `rooms/`).
+- Seal: SHA-256 of JSON {"cards":[[index,reversed],...],"id":...,"salt":...} with sorted keys and no spaces. The seal is shown before any card turns and is checked on every screen when the last card turns. A room's text page shows the deal and salt once every card is turned, so anyone can check it.
 - Card indices: 0-21 Major Arcana; then Wands, Cups, Swords, Pentacles, each Ace, 2-10, Page, Knight, Queen, King.
 
 ## Files
