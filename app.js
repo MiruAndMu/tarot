@@ -26,12 +26,14 @@
     const TEXT = '︎';  // ask for the text (not emoji) form of a symbol
     const $ = (id) => document.getElementById(id);
     const esc = (v) => { const d = document.createElement('div'); d.textContent = v == null ? '' : String(v); return d.innerHTML; };
+    const escA = (v) => esc(v).replace(/"/g, '&quot;').replace(/'/g, '&#39;');   // inside attribute quotes
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const KEY = LOCAL ? 'tarot.' : 'arcana.';   // the two tables never share a browser's notes
 
     let D = null;                 // deck.json
     const prefs = { spread: LOCAL ? 'three' : 'us', reversals: true, companion: '' };
     try { Object.assign(prefs, JSON.parse(localStorage.getItem(KEY + 'prefs') || '{}')); } catch (e) { /* private mode */ }
+    delete prefs.shareQuestion;   // was one switch for every room; since 11/30 each room starts private
     function savePrefs() { try { localStorage.setItem(KEY + 'prefs', JSON.stringify(prefs)); } catch (e) { /* fine */ } }
 
     // Seats. The home table: the cow and the fox. The public table: you, and
@@ -131,7 +133,9 @@
             });
             const out = { id: r.id, createdAt: r.createdAt, spread: r.spread, question: r.question, reversals: r.reversals,
                           dealtBy: r.dealtBy, seal: r.seal, positions, complete: r.turns.every(Boolean) };
-            if (out.complete) out.disclosure = { cards: r.cards, salt: r.salt };
+            if (r.held) out.held = true;
+            if (r.pin) out.pin = r.pin;
+            if (out.complete) out.disclosure = { cards: r.disclosed || r.cards, salt: r.salt };
             return out;
         }
         return {
@@ -163,15 +167,22 @@
             async reading(id) { const r = load().find((x) => x.id === id); if (!r) throw new Error('no such reading'); return { reading: pub(r) }; },
             async clear() { try { localStorage.removeItem(STORE); localStorage.removeItem(KEY + 'setAside'); } catch (e) { /* fine */ } },
             // a finished reading from a room: this browser keeps its own copy (the room forgets)
+            // Returns true once this browser holds the copy. The cards kept are the ones shown on the mat,
+            // and the disclosure is kept beside them, so a mismatch (or a changed seal) still shows on reopening.
             keep(v, me) {
-                if (!v || !v.complete || !v.disclosure) return;
+                if (!v || !v.complete || !v.disclosure) return false;
                 const rs = load();
-                if (rs.some((x) => x.id === v.id)) return;
+                if (rs.some((x) => x.id === v.id)) return true;
                 const who = (n) => (n === me ? 'you' : n);
-                rs.push({ id: v.id, createdAt: v.createdAt, spread: v.spread, question: v.question || '', reversals: !!v.reversals,
-                          dealtBy: who(v.dealtBy), positions: v.positions.map((p) => p.label), cards: v.disclosure.cards,
-                          salt: v.disclosure.salt, seal: v.seal, turns: v.positions.map((p) => ({ by: who(p.turnedBy), at: p.turnedAt })) });
-                try { save(rs); } catch (e) { /* private mode: nothing to keep */ }
+                const shownCards = v.positions.map((p) => [p.card, !!p.reversed]);
+                const rec = { id: v.id, createdAt: v.createdAt, spread: v.spread, question: v.question || '', reversals: !!v.reversals,
+                              dealtBy: who(v.dealtBy), positions: v.positions.map((p) => p.label), cards: shownCards,
+                              salt: v.disclosure.salt, seal: v.seal, turns: v.positions.map((p) => ({ by: who(p.turnedBy), at: p.turnedAt })) };
+                if (JSON.stringify(shownCards) !== JSON.stringify(v.disclosure.cards)) rec.disclosed = v.disclosure.cards;
+                if (v.held) rec.held = true;
+                if (v.pin) rec.pin = v.pin;
+                rs.push(rec);
+                try { save(rs); return true; } catch (e) { return false; }   // private mode: nothing kept, so not marked kept
             },
         };
     })();
@@ -179,6 +190,18 @@
     // A room's house: the room deals and keeps the table; this browser follows it live.
     const RoomHouse = (() => {
         const kept = new Set();
+        // the seal this browser first saw for each room reading, and whether the cards were still face down then
+        let pins = {};
+        try { pins = JSON.parse(localStorage.getItem('tarot.roomSeals') || '{}'); } catch (e) { /* fine */ }
+        function pin(v) {
+            if (!pins[v.id]) {
+                pins[v.id] = { seal: v.seal, sealed: !v.complete };
+                const ids = Object.keys(pins);
+                while (ids.length > 200) delete pins[ids.shift()];
+                try { localStorage.setItem('tarot.roomSeals', JSON.stringify(pins)); } catch (e) { /* this tab still remembers */ }
+            }
+            return pins[v.id];
+        }
         let mineQ = {};   // the reader's own question, when it isn't shared, rides along on their screen only
         try { mineQ = JSON.parse(sessionStorage.getItem('tarot.roomQuestions') || '{}'); } catch (e) { /* fine */ }
         async function api(path, b) {
@@ -192,13 +215,14 @@
         }
         function mine(v) {
             if (!v) return v;
-            if (!v.question && mineQ[v.id]) v = Object.assign({}, v, { question: mineQ[v.id] });
-            if (v.complete && !kept.has(v.id)) { kept.add(v.id); LocalHouse.keep(v, room.name); }
+            v = Object.assign({}, v, { pin: pin(v) });
+            if (!v.question && mineQ[v.id]) v.question = mineQ[v.id];
+            if (v.complete && !kept.has(v.id) && LocalHouse.keep(v, room.name)) kept.add(v.id);
             return v;
         }
         return {
             async deal(b) {
-                const share = !!prefs.shareQuestion;
+                const share = !!room.share;   // this room's own choice, private unless the reader shares
                 const j = await api('/deal', { spread: b.spread, positions: b.positions, reversals: b.reversals,
                                                question: share ? b.question : '', held: !share && !!b.question });
                 if (b.question && !share) {
@@ -306,11 +330,11 @@
         }
         if (mode === 'setup') {
             side.innerHTML = '<div class="side-h">Spreads</div><ul class="spreads">' +
-                D.spreads.map((s) => `<li><button type="button" data-spread="${esc(s.id)}" aria-pressed="${s.id === prefs.spread}" ` +
-                    `aria-label="Spread: ${esc(s.name)}">${esc(s.name)}</button></li>`).join('') + '</ul>' +
+                D.spreads.map((s) => `<li><button type="button" data-spread="${escA(s.id)}" aria-pressed="${s.id === prefs.spread}" ` +
+                    `aria-label="Spread: ${escA(s.name)}">${esc(s.name)}</button></li>`).join('') + '</ul>' +
                 `<button type="button" class="revs" data-revs aria-label="${prefs.reversals ? 'Reversals on' : 'Upright only'}">` +
                 `${prefs.reversals ? 'reversals on' : 'upright only'}</button>` +
-                (room ? roomPill() : LOCAL ? `<button type="button" class="revs" data-companion aria-label="${prefs.companion ? 'Companion: ' + esc(prefs.companion) : 'Read with a companion'}">` +
+                (room ? roomPill() : LOCAL ? `<button type="button" class="revs" data-companion aria-label="${prefs.companion ? 'Companion: ' + escA(prefs.companion) : 'Read with a companion'}">` +
                          `${prefs.companion ? 'with ' + esc(prefs.companion) : 'read with a companion'}</button>` : '') +
                 (LOCAL && !room && WHO === 'companion' ? '<div class="revs">seated as the companion</div>' : '') +
                 tools(LOCAL ? ['history', 'about'] : ['history']);
@@ -334,7 +358,7 @@
         if (room) html += roomPill();
         else if (LOCAL && prefs.companion) {
             const other = WHO === 'companion' ? 'you' : 'companion';
-            html += `<button type="button" class="revs" data-seat="${other}" aria-label="Turn as ${other === 'you' ? (WHO === 'companion' ? 'the reader' : 'yourself') : esc(prefs.companion)}">` +
+            html += `<button type="button" class="revs" data-seat="${other}" aria-label="Turn as ${other === 'you' ? (WHO === 'companion' ? 'the reader' : 'yourself') : escA(prefs.companion)}">` +
                     `turning as ${WHO === 'companion' ? esc(prefs.companion) : 'you'}</button>`;
         }
         if (LOCAL && r.positions.some((p) => p.turned)) {
@@ -346,13 +370,11 @@
     }
     function sealLine(r) {
         const short = esc(r.seal.slice(0, 6));
-        if (!r.complete) return `<div class="seal" title="Sealed before anyone saw: ${esc(r.seal)}"><b></b>sealed · ${short}</div>`;
-        const d = r.disclosure;
-        const ok = window.ArcanaSeal.sealOf(r.id, d.cards, d.salt) === r.seal &&
-            JSON.stringify(r.positions.map((p) => [p.card, p.reversed])) === JSON.stringify(d.cards);
-        return ok
-            ? `<div class="seal open" title="The seal matches the cards: they were set before anyone saw them"><b></b>seal opened · true</div>`
-            : `<div class="seal bad"><b></b>the seal doesn't match; tell the fox</div>`;
+        if (!r.complete) return `<div class="seal" title="Sealed before anyone saw: ${escA(r.seal)}"><b></b>sealed · ${short}</div>`;
+        const verdict = window.ArcanaSeal.check(r, r.pin);
+        if (verdict === 'true') return `<div class="seal open" title="The seal matches the cards: they were set before anyone saw them"><b></b>seal opened · true</div>`;
+        if (verdict === 'matches') return `<div class="seal open" title="This browser arrived after the cards were turned, so it never saw the seal beforehand. The cards do match it."><b></b>cards match the seal</div>`;
+        return `<div class="seal bad"><b></b>the seal doesn't match; tell the fox</div>`;
     }
 
     /* ------------------------------------------------------------ the prompt */
@@ -363,8 +385,9 @@
             pr.setAttribute('aria-label', 'Waiting for the reader to deal');
             return;
         }
+        const where = room && question ? (room.share ? 'shared with the room · ' : 'just for you · ') : '';
         pr.innerHTML = question
-            ? `<span class="q">“${esc(question)}”</span><small>then tap the deck</small>`
+            ? `<span class="q">“${esc(question)}”</span><small>${where}then tap the deck</small>`
             : 'hold a question, or don’t<small>then tap the deck</small>';
         pr.setAttribute('aria-label', question ? 'Change the question' : 'Hold a question');
     }
@@ -548,8 +571,34 @@
     }
 
     /* ------------------------------------------------------------ surfaces */
-    function open(id) { $(id).classList.add('on'); }
-    function close(id) { $(id).classList.remove('on'); if (id === 'close') closeAt = -1; }
+    // Was the last thing the person did a key press? Then focus moves into a dialog and back out with
+    // them. A tap leaves focus alone, so Space keeps meaning "deal / turn the next card".
+    let viaKeys = false;
+    document.addEventListener('keydown', () => { viaKeys = true; }, true);
+    document.addEventListener('pointerdown', () => { viaKeys = false; }, true);
+    const openers = {};
+    const focusables = (el) => [...el.querySelectorAll('button, input, textarea, a[href]')]
+        .filter((x) => !x.disabled && x.getClientRects().length);
+    function open(id) {
+        const s = $(id);
+        if (!s.classList.contains('on')) openers[id] = viaKeys ? document.activeElement : null;
+        s.classList.add('on');
+        if (viaKeys) setTimeout(() => { if (!s.contains(document.activeElement)) { const f = focusables(s)[0]; if (f) f.focus(); } }, 60);
+    }
+    function close(id) {
+        const s = $(id), was = s.classList.contains('on');
+        s.classList.remove('on');
+        if (id === 'close') closeAt = -1;
+        const o = openers[id]; openers[id] = null;
+        if (was && o && o !== document.body && document.contains(o)) o.focus({ preventScroll: true });
+    }
+    function trapTab(e) {
+        const s = SURFACES.map((id) => $(id)).find((x) => x.classList.contains('on'));
+        const f = s ? focusables(s) : [];
+        if (!f.length) return;
+        const i = f.indexOf(document.activeElement);
+        if (e.shiftKey ? i <= 0 : (i < 0 || i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+    }
     function closeAll() { SURFACES.forEach(close); }
     const SURFACES = ['close', 'history', 'ask', 'companion'].filter((id) => $(id));
     const anyOpen = () => SURFACES.some((id) => $(id).classList.contains('on'));
@@ -595,7 +644,7 @@
             list.innerHTML = j.readings.length ? j.readings.map((r) => {
                 const sp = spreadById(r.spread);
                 const when = new Date(r.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-                return `<button type="button" class="item" data-reading="${esc(r.id)}" aria-label="Open the reading from ${esc(when)}">` +
+                return `<button type="button" class="item" data-reading="${escA(r.id)}" aria-label="Open the reading from ${escA(when)}">` +
                     `<small>${esc(when)} · ${esc(sp ? sp.name : r.spread)} · ${r.turned} of ${r.cards} turned</small>` +
                     `${r.question ? '“' + esc(r.question) + '”' : '<i>no question</i>'}</button>`;
             }).join('') + (LOCAL ? '<button type="button" class="pill clear" data-clear aria-label="Clear history">clear history</button>' +
@@ -632,7 +681,8 @@
         const sp = spreadOf(r);
         const when = new Date(r.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
         const lines = [`Cow & Fox Tarot · a reading (${when})`, `Spread: ${sp.name}`,
-                       `Question: ${r.question ? '“' + r.question + '”' : r.held ? 'the reader is holding one privately' : 'none, open hands'}`, ''];
+                       // a question held privately in a room stays out of the copy, even the reader's own
+                       `Question: ${r.held ? 'held privately' : r.question ? '“' + r.question + '”' : 'none, open hands'}`, ''];
         r.positions.forEach((p, i) => {
             if (!p.turned) { lines.push(`${i + 1}. ${p.label}: still face down`); return; }
             const c = D.cards[p.card];
@@ -640,27 +690,30 @@
                        (c.meaning ? ` · ${c.meaning.keys.join(', ')}` : ''));
             if (c.meaning) lines.push(`   ${p.reversed ? c.meaning.rev : c.meaning.up}`);
         });
-        lines.push('', `Dealt by ${room ? 'the room’s' : 'my device’s'} own randomness and sealed before anyone saw it (seal ${r.seal.slice(0, 12)}).` +
-                   (r.complete ? ' Every card is turned.' : ''));
-        if (room) lines.push(`The live table, as text (fetch it again to see new turns): ${ROOMS}/r/${room.code}`);
-        lines.push(
+        // who dealt is the reading's own fact (a room's readings carry a room- id), not where this tab is now;
+        // inviting someone to a live room is the room's two link buttons' job, never a copy's
+        const dealer = /^room-/.test(r.id) ? 'a room’s' : 'my device’s';
+        lines.push('', `Dealt by ${dealer} own randomness and sealed before anyone saw it (seal ${r.seal.slice(0, 12)}).` +
+                   (r.complete ? ' Every card is turned.' : ''),
                    'If you are an AI reading with me: these are the cards on my table. Please read them as they are and don’t add others.');
         return lines.join('\n');
     }
     async function copyReading() {
-        await copyText(readingText(shown));
-        note = 'copied: paste it to your AI';
+        note = (await copyText(readingText(shown))) ? 'copied: paste it to your AI' : 'couldn’t copy here; try once more';
         renderSide();
         clearTimeout(copyReading.t); copyReading.t = setTimeout(() => { note = ''; if (shown) renderSide(); }, 4000);
     }
+    // true only when the text really reached the clipboard
     async function copyText(text) {
-        try { await navigator.clipboard.writeText(text); }
+        try { await navigator.clipboard.writeText(text); return true; }
         catch (e) {
             const ta = document.createElement('textarea');
             ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
             document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); } catch (e2) { /* nothing more to try */ }
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (e2) { /* nothing more to try */ }
             ta.remove();
+            return ok;
         }
     }
 
@@ -723,12 +776,25 @@
         } catch (e) { /* offline for a moment */ }
         if (room && !room.up && !document.hidden) roomConnect();
     }
-    function enterRoom(code, name, key, st) {
+    // this tab's seat: the room, the name, and this room's own question-sharing choice
+    function saveSeat() {
+        if (!room) return;
+        try { sessionStorage.setItem('tarot.room', JSON.stringify({ code: room.code, name: room.name, share: !!room.share })); } catch (e) { /* fine */ }
+    }
+    // once seated, the invitation leaves the address bar (and so any later referrer or reshare)
+    function stripJoinParams() {
+        if (!params.get('room') && !params.get('name')) return;
+        const u = new URL(location.href);
+        u.searchParams.delete('room'); u.searchParams.delete('name');
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+    }
+    function enterRoom(code, name, key, st, share) {
         if (room) { clearTimeout(room.t); try { if (room.ws) room.ws.close(1000); } catch (e) { /* fine */ } }
         else prevWho = WHO;
-        room = { code, display: roomShow(code), name, key, state: st, up: false, at: Date.now(), retry: 0 };
+        room = { code, display: roomShow(code), name, key, state: st, share: !!share, up: false, at: Date.now(), retry: 0 };
         WHO = name; house = RoomHouse;
-        try { sessionStorage.setItem('tarot.room', JSON.stringify({ code, name })); } catch (e) { /* fine */ }
+        saveSeat();
+        stripJoinParams();
         shown = null; following = true;
         house.current().then((j) => {
             if (j.reading && j.reading.id !== dismissed) show(j.reading, { fresh: true });
@@ -743,7 +809,7 @@
         clearTimeout(r.t);
         try { if (r.ws) r.ws.close(1000, 'left'); } catch (e) { /* fine */ }
         try { sessionStorage.removeItem('tarot.room'); } catch (e) { /* fine */ }
-        if (params.get('room')) history.replaceState(null, '', location.pathname);
+        stripJoinParams();
         house = LocalHouse; WHO = prevWho || 'you'; prevWho = null;
         shown = null; following = true; closeAll();
         setMode('setup');
@@ -759,9 +825,9 @@
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.error || 'the room didn’t open');
         saveRoomKey(j.code, j.key);
-        enterRoom(j.code, j.state.room.reader, j.key, j.state);
+        enterRoom(j.code, j.state.room.reader, j.key, j.state, false);   // a new room always starts private
     }
-    async function joinRoom(code, name) {
+    async function joinRoom(code, name, share) {
         const c = normCode(code);
         if (!c) throw new Error('a room code is eight letters and numbers');
         const r = await fetch(`${ROOMS}/api/rooms/${c}`, { cache: 'no-store' });
@@ -769,9 +835,10 @@
         if (!r.ok) throw new Error(r.status === 404 ? 'no open room has that code' : (j.error || 'the room didn’t answer'));
         const key = roomKeys()[c] || '';
         let who = key ? j.room.reader : ((name || '').trim().slice(0, 40) || 'a guest');
-        if (!key && who === j.room.reader) who = (who + ' (guest)').slice(0, 40);
-        enterRoom(c, who, key, j);
+        if (!key && who === j.room.reader) who = who.slice(0, 32) + ' (guest)';   // room for the suffix at 40 too
+        enterRoom(c, who, key, j, !!share);
     }
+    const armed = () => !!(room && room.armedAt && Date.now() - room.armedAt < 6000);
     function setWay(way) {
         if (!$('companion-room')) return;
         const room_ = way === 'room';
@@ -783,9 +850,22 @@
     function renderRoomPanel() {
         const el = $('companion-room');
         if (!el) return;
+        // a live update (someone arrives) re-draws this side: keep the focused control and anything typed
+        const f = document.activeElement;
+        const focusKey = f && el.contains(f) ? (f.id ? '#' + f.id
+            : ['data-room-copy', 'data-room-turns', 'data-room-q', 'data-room-leave', 'data-room-open', 'data-room-join']
+                .filter((k) => f.hasAttribute(k)).map((k) => `[${k}${f.getAttribute(k) ? '="' + f.getAttribute(k) + '"' : ''}]`)[0]) : null;
+        const typed = { name: $('room-name') ? $('room-name').value : null, code: $('room-code') ? $('room-code').value : '' };
+        renderRoomPanelInner(el);
+        if ($('room-name')) $('room-name').value = typed.name != null ? typed.name : (prefs.roomName || '');
+        if ($('room-code') && typed.code) $('room-code').value = typed.code;
+        // the focused control may be gone (Join, after joining): then the room side's first control
+        if (focusKey) { const g = el.querySelector(focusKey) || focusables(el)[0]; if (g) g.focus({ preventScroll: true }); }
+    }
+    function renderRoomPanelInner(el) {
         if (!room) {
             el.innerHTML = '<p>Anyone, anywhere: a friend far away, or an AI that can use a browser. Open a room and share its code.</p>' +
-                `<input id="room-name" maxlength="40" aria-label="Your name" placeholder="your name" autocomplete="off" value="${esc(prefs.roomName || '')}">` +
+                '<input id="room-name" maxlength="40" aria-label="Your name" placeholder="your name" autocomplete="off">' +
                 '<div class="row"><button type="button" class="pill solid" data-room-open aria-label="Open a room">Open a room</button></div>' +
                 '<div class="row join"><input id="room-code" maxlength="9" aria-label="Room code" placeholder="or a room code" ' +
                 'autocapitalize="characters" autocomplete="off" spellcheck="false">' +
@@ -801,9 +881,10 @@
             (reader ? '<div class="row opts">' +
                 `<button type="button" class="revs" data-room-turns aria-label="${st && st.guestsMayTurn ? 'Guests may turn cards; tap so only you turn them' : 'Only you turn cards; tap to let guests turn them'}">` +
                 `${st && st.guestsMayTurn ? 'guests may turn cards' : 'only you turn cards'}</button>` +
-                `<button type="button" class="revs" data-room-q aria-label="${prefs.shareQuestion ? 'Your question is shared; tap to keep it private' : 'Your question stays private; tap to share it'}">` +
-                `${prefs.shareQuestion ? 'your question is shared' : 'your question stays private'}</button></div>` : '') +
-            `<div class="row"><button type="button" class="pill" data-room-leave aria-label="${reader ? 'Close the room' : 'Leave the room'}">${reader ? 'close the room' : 'leave the room'}</button></div>` +
+                `<button type="button" class="revs" data-room-q aria-label="${room.share ? 'Your question is shared with this room; tap to keep it private' : 'Your question stays private in this room; tap to share it'}">` +
+                `${room.share ? 'your question is shared' : 'your question stays private'}</button></div>` : '') +
+            `<div class="row"><button type="button" class="pill" data-room-leave aria-label="${reader ? 'Close the room' : 'Leave the room'}">` +
+            `${!reader ? 'leave the room' : armed() ? 'tap again to close it for everyone' : 'close the room'}</button></div>` +
             `<p class="small">${reader ? 'the room erases itself a day after the last turn, or when you close it' : 'seated as ' + esc(room.name)}</p>`;
     }
     async function roomAct(fn) {
@@ -869,17 +950,18 @@
         const rc = t.closest('[data-room-copy]');
         if (rc && room) {
             const link = rc.dataset.roomCopy === 'ai' ? `${ROOMS}/r/${room.code}` : `${location.origin}${location.pathname}?room=${room.code}`;
-            return copyText(link).then(() => { rc.textContent = 'copied'; setTimeout(renderRoomPanel, 1600); });
+            return copyText(link).then((ok) => { rc.textContent = ok ? 'copied' : 'couldn’t copy'; setTimeout(renderRoomPanel, 1600); });
         }
         if (t.closest('[data-room-turns]') && room && room.key) {
             const may = !(room.state && room.state.room && room.state.room.guestsMayTurn);
             return roomAct(async () => { const j = await RoomHouse.settings({ guestsMayTurn: may }); if (j.state) roomState(j.state); });
         }
-        if (t.closest('[data-room-q]')) { prefs.shareQuestion = !prefs.shareQuestion; savePrefs(); return renderRoomPanel(); }
+        if (t.closest('[data-room-q]') && room) { room.share = !room.share; saveSeat(); renderPrompt(); return renderRoomPanel(); }
         const lv = t.closest('[data-room-leave]');
         if (lv && room) {
             if (!room.key) return leaveRoom('you left the room');
-            if (!lv.dataset.armed) { lv.dataset.armed = '1'; lv.textContent = 'tap again to close it for everyone'; return; }
+            if (!armed()) { room.armedAt = Date.now(); return renderRoomPanel(); }
+            room.armedAt = 0;
             return roomAct(async () => { await RoomHouse.close(); roomGone('you closed the room'); });
         }
         const seat = t.closest('[data-seat]'); if (seat) { setSeat(seat.dataset.seat); return renderSide(); }
@@ -908,19 +990,21 @@
         $('companion-none').addEventListener('click', () => keepCompanion(''));
     }
     document.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && anyOpen()) { trapTab(e); return; }
+        const a = document.activeElement;
         if ($('ask').classList.contains('on')) {
-            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keepAsk($('ask-text').value); }
+            if (e.key === 'Enter' && !e.shiftKey && a === $('ask-text')) { e.preventDefault(); keepAsk(a.value); }
             if (e.key === 'Escape') close('ask');
             return;
         }
         if ($('companion') && $('companion').classList.contains('on')) {
-            const roomSide = $('companion-room') && !$('companion-room').hidden;
-            if (e.key === 'Enter' && roomSide) {
+            if (e.key === 'Enter' && a && a.tagName === 'INPUT') {
                 e.preventDefault();
-                const b = document.activeElement && document.activeElement.id === 'room-code'
-                    ? document.querySelector('[data-room-join]') : document.querySelector('[data-room-open]');
+                const b = a.id === 'room-code' ? document.querySelector('[data-room-join]')
+                        : a.id === 'room-name' ? document.querySelector('[data-room-open]') : null;
                 if (b) b.click();
-            } else if (e.key === 'Enter') { e.preventDefault(); keepCompanion($('companion-name').value); }
+                else if (a.id === 'companion-name') keepCompanion(a.value);
+            }
             if (e.key === 'Escape') close('companion');
             return;
         }
@@ -968,8 +1052,9 @@
                 const code = asked || (was && was.code);
                 const known = code && ((was && was.code === code) || roomKeys()[code]);
                 const name = params.get('name') || (was && was.code === code ? was.name : '');
+                const share = !!(was && was.code === code && was.share);   // a reload keeps this room's choice
                 if (code && (known || name)) {
-                    await joinRoom(code, name).catch((e) => { err(e.message); try { sessionStorage.removeItem('tarot.room'); } catch (x) { /* fine */ } });
+                    await joinRoom(code, name, share).catch((e) => { err(e.message); try { sessionStorage.removeItem('tarot.room'); } catch (x) { /* fine */ } });
                 } else if (code) {
                     // arrived by a shared link: the dialog asks their name, with the code filled in
                     setMode('setup');

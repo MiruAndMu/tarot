@@ -5,14 +5,18 @@
  * - the app shell and deck.json: network-first, cache as fallback, so an
  *   update shows on the next open and the table still opens offline.
  * Bump SHELL_VERSION when the app's own files change shape. (v2, 11/29: per-app cache names;
- * our table's old unscoped caches are cleared on its first activation.)
+ * our table's old unscoped caches are cleared on its first activation. v3, 11/30, the Inspector's
+ * catch: art is recognized by this table's own art/ folder (it was looking for /arcana/art/, so on
+ * the public /tarot/ table the art landed in the shell cache and the prune never saw it), and a
+ * room link's page is kept under its clean address, never one entry per invitation.)
  */
 // Cache names carry this app's own path, so two tables on one origin (our table and a
 // preview of the public one) never prune or replace each other's caches.
 const SCOPE = new URL('./', self.location).pathname;
 const SHELL_PREFIX = 'arcana-shell:' + SCOPE + ':';
-const SHELL_VERSION = SHELL_PREFIX + 'v2';
+const SHELL_VERSION = SHELL_PREFIX + 'v3';
 const ART = 'arcana-art:' + SCOPE;
+const ART_PATH = SCOPE + 'art/';
 const FONTS = 'arcana-fonts';   // the same two Google fonts for any table: safe to share
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'seal.js', 'deck.json', 'manifest.webmanifest',
                'icon-180.png', 'icon-192.png', 'icon-512.png'];
@@ -33,7 +37,7 @@ self.addEventListener('fetch', (e) => {
     if (e.request.method !== 'GET') return;
     if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
 
-    if (url.origin === self.location.origin && url.pathname.includes('/arcana/art/')) {
+    if (url.origin === self.location.origin && url.pathname.startsWith(ART_PATH)) {
         e.respondWith(caches.open(ART).then(async (c) => {
             const hit = await c.match(e.request);
             if (hit) return hit;
@@ -52,11 +56,13 @@ self.addEventListener('fetch', (e) => {
         }));
         return;
     }
-    if (url.origin === self.location.origin && url.pathname.startsWith(new URL('./', self.location).pathname)) {
+    if (url.origin === self.location.origin && url.pathname.startsWith(SCOPE)) {
+        // a page opened from a link (?room=…&name=…) is the same page: keep it under its clean address
+        const key = e.request.mode === 'navigate' ? url.origin + url.pathname : e.request;
         e.respondWith(fetch(e.request).then((res) => {
-            if (res.ok) caches.open(SHELL_VERSION).then((c) => c.put(e.request, res.clone()));
+            if (res.ok) caches.open(SHELL_VERSION).then((c) => c.put(key, res.clone()));
             return res;
-        }).catch(() => caches.match(e.request)));
+        }).catch(() => caches.match(key)));
     }
 });
 

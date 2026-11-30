@@ -59,7 +59,26 @@
                          ',"salt":' + JSON.stringify(salt) + '}');
     }
 
-    const api = { sha256Hex, sealOf };
+    /* Check a finished reading against its seal (11/30, the Inspector's catch).
+     * pin = the seal this browser first saw for the reading, { seal, sealed }, where `sealed`
+     * means it was first seen before every card was turned. It holds a remote dealer to its
+     * first word: a finished reading whose seal differs from the one shown face-down fails.
+     *   'true'    the cards match the seal, and this browser saw that seal before the turns
+     *   'matches' the cards match the seal, but this browser arrived when it was already done
+     *   'bad'     anything else
+     * No pin: the house is this device or our own server, so the final seal is the first one. */
+    function check(r, pin) {
+        const d = r && r.disclosure;
+        if (!d || !Array.isArray(d.cards) || !Array.isArray(r.positions)) return 'bad';
+        if (sealOf(r.id, d.cards, d.salt) !== r.seal) return 'bad';
+        const shown = r.positions.map((p) => [p.card, !!p.reversed]);
+        if (JSON.stringify(shown) !== JSON.stringify(d.cards.map((c) => [c[0], !!c[1]]))) return 'bad';
+        if (!pin) return 'true';
+        if (pin.seal !== r.seal) return 'bad';
+        return pin.sealed ? 'true' : 'matches';
+    }
+
+    const api = { sha256Hex, sealOf, check };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else window.ArcanaSeal = api;
 })();
