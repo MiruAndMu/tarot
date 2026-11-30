@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="arcana-house" content="local">
+<meta name="description" content="The Cow & Fox Tarot: a hand-made 78-card deck on a pond-blue mat. Your device shuffles and seals each deal; you turn the cards. Your readings stay in your browser.">
+<meta name="theme-color" content="#0a1317">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tarot">
+<title>Cow &amp; Fox Tarot</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+Symbols&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<!-- Cow & Fox Tarot, by Miru Sou and Mu. The deck is shuffled and sealed on your own
+     device (crypto.getRandomValues + SHA-256); readings are kept only in this browser.
+     For AI companions: see llms.txt. -->
+<main id="table" class="hidden-until-ready" aria-label="The reading table">
+  <div id="mat" role="region" aria-label="The mat">
+    <button id="prompt" type="button" aria-label="Hold a question"></button>
+  </div>
+  <button id="deck" type="button" aria-label="Shuffle and deal"><i></i><i></i><i></i></button>
+  <div class="deckcap" id="deckcap"></div>
+  <aside id="side" aria-live="polite"></aside>
+</main>
+
+<section id="close" class="surface" role="dialog" aria-modal="true" aria-label="A card, close up">
+  <button class="x" type="button" data-close="close" aria-label="Close the card">×</button>
+  <div class="wrap">
+    <img id="close-img" alt="">
+    <div class="info">
+      <div class="pos" id="close-pos"></div>
+      <h2 id="close-name"></h2>
+      <div class="rv" id="close-rev"></div>
+      <div class="meaning" id="close-meaning"></div>
+      <div class="astro" id="close-astro"></div>
+      <div class="more" id="close-more"></div>
+      <div class="by" id="close-by"></div>
+      <div class="steps">
+        <button type="button" id="close-prev" aria-label="Previous card">‹</button>
+        <button type="button" id="close-next" aria-label="Next card">›</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="history" class="surface" role="dialog" aria-modal="true" aria-labelledby="history-h">
+  <button class="x" type="button" data-close="history" aria-label="Close past readings">×</button>
+  <div class="inner"><h2 id="history-h">Past readings</h2><div id="history-list"></div></div>
+</section>
+
+<section id="ask" class="surface" role="dialog" aria-modal="true" aria-labelledby="ask-h">
+  <div class="inner">
+    <h2 id="ask-h">Hold a question</h2>
+    <textarea id="ask-text" maxlength="500" aria-label="Your question" placeholder="or leave it open"></textarea>
+    <div class="row">
+      <button class="pill" type="button" id="ask-clear" aria-label="No question">No question</button>
+      <button class="pill solid" type="button" id="ask-keep" aria-label="Keep this question">Keep it</button>
+    </div>
+  </div>
+</section>
+
+<section id="companion" class="surface" role="dialog" aria-modal="true" aria-labelledby="companion-h">
+  <div class="inner">
+    <h2 id="companion-h">Read with a companion</h2>
+    <p>A friend beside you, or your own AI. They can turn cards from their own tab in this browser
+       (open this page with <b>?seat=companion</b>), or you can copy the reading for them as you go.</p>
+    <input id="companion-name" maxlength="40" aria-label="Your companion's name" placeholder="their name">
+    <div class="row">
+      <button class="pill" type="button" id="companion-none" aria-label="No companion">Just me</button>
+      <button class="pill solid" type="button" id="companion-keep" aria-label="Keep this companion">Keep it</button>
+    </div>
+  </div>
+</section>
+
+<div id="rotate" role="status"><div><img id="rotate-img" alt=""><p>The table lies sideways</p><small>turn your phone, or widen the window</small></div></div>
+<div id="err" role="alert"></div>
+
+<script src="seal.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

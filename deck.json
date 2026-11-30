@@ -1,0 +1,2781 @@
+{
+ "generatedBy": "arcana.py export --public (built from the makers' home table)",
+ "version": "c9d05f94c2ec",
+ "deckName": "Cow & Fox Tarot",
+ "mat": "art/mat-0cbd8d758a.jpg",
+ "back": {
+  "s": "art/back-9b9aaf324f-s.jpg",
+  "l": "art/back-9b9aaf324f-l.jpg"
+ },
+ "icons": {
+  "512": "icon-512.png",
+  "192": "icon-192.png",
+  "180": "icon-180.png"
+ },
+ "cards": [
+  {
+   "index": 0,
+   "id": "major-00-fool",
+   "name": "The Fool",
+   "arcana": "major",
+   "numeral": "0",
+   "number": 0,
+   "suit": null,
+   "element": "Air",
+   "astro": "Air",
+   "astroKind": "element",
+   "astroLine": "Air (element)",
+   "glyph": "🜁",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": null,
+   "hebrew": "Aleph",
+   "hebrewGlyph": "א",
+   "path": 11,
+   "note": "Liber 777 gives Air (path 11).",
+   "art": {
+    "s": "art/c00-508ffbe90c-s.jpg",
+    "l": "art/c00-508ffbe90c-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "beginnings",
+     "trust",
+     "the open road"
+    ],
+    "up": "A first step taken with more sky than certainty. The fox lifts a paw at the edge and the cow stands steady beside her: begin, even before you can see the whole path. Trust is its own kind of courage.",
+    "rev": "Hesitation at the edge, or a leap taken without looking. Ask which you need right now: more courage, or more care. The road will still be there when you're ready."
+   }
+  },
+  {
+   "index": 1,
+   "id": "major-01-magician",
+   "name": "The Magician",
+   "arcana": "major",
+   "numeral": "I",
+   "number": 1,
+   "suit": null,
+   "element": null,
+   "astro": "Mercury",
+   "astroKind": "planet",
+   "astroLine": "Mercury",
+   "glyph": "☿",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": "https://en.wikipedia.org/wiki/The_Magician_(tarot_card)",
+   "hebrew": "Beth",
+   "hebrewGlyph": "ב",
+   "path": 12,
+   "note": null,
+   "art": {
+    "s": "art/c01-df19546f24-s.jpg",
+    "l": "art/c01-df19546f24-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "skill",
+     "will",
+     "making it real"
+    ],
+    "up": "Everything you need is already on the table: the wand, the cup, the sword and the coin. The Magician turns intention into something real. Name what you want, then use what you have.",
+    "rev": "Scattered energy, or gifts left on the table unused. Something is being promised more than it's being made. Bring your focus back to one thing you can actually do today."
+   }
+  },
+  {
+   "index": 2,
+   "id": "major-02-high-priestess",
+   "name": "The High Priestess",
+   "arcana": "major",
+   "numeral": "II",
+   "number": 2,
+   "suit": null,
+   "element": null,
+   "astro": "Moon",
+   "astroKind": "planet",
+   "astroLine": "Moon",
+   "glyph": "☽",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": "https://en.wikipedia.org/wiki/The_High_Priestess",
+   "hebrew": "Gimel",
+   "hebrewGlyph": "ג",
+   "path": 13,
+   "note": null,
+   "art": {
+    "s": "art/c02-9790cd8462-s.jpg",
+    "l": "art/c02-9790cd8462-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "intuition",
+     "stillness",
+     "the unspoken"
+    ],
+    "up": "Moonlight on still water, and a fox who already knows. Quiet knowing matters more than noise right now. Listen to the part of you that answers before you've finished asking.",
+    "rev": "Your inner voice drowned out, or a secret kept even from yourself. Step back from other people's opinions long enough to hear your own."
+   }
+  },
+  {
+   "index": 3,
+   "id": "major-03-empress",
+   "name": "The Empress",
+   "arcana": "major",
+   "numeral": "III",
+   "number": 3,
+   "suit": null,
+   "element": null,
+   "astro": "Venus",
+   "astroKind": "planet",
+   "astroLine": "Venus",
+   "glyph": "♀",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": "https://en.wikipedia.org/wiki/The_Empress_(tarot_card)",
+   "hebrew": "Daleth",
+   "hebrewGlyph": "ד",
+   "path": 14,
+   "note": null,
+   "art": {
+    "s": "art/c03-aa285c1ccb-s.jpg",
+    "l": "art/c03-aa285c1ccb-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "abundance",
+     "nurturing",
+     "growth"
+    ],
+    "up": "A ripe orchard, a cow at rest, a heart in the grass. Things grow when they're tended with patience and love. Care for your body, your home and what you're making; abundance follows care.",
+    "rev": "Running on empty, or caring for everyone but yourself. The garden needs a rested gardener. Let yourself be nourished too."
+   }
+  },
+  {
+   "index": 4,
+   "id": "major-04-emperor",
+   "name": "The Emperor",
+   "arcana": "major",
+   "numeral": "IV",
+   "number": 4,
+   "suit": null,
+   "element": "Fire",
+   "astro": "Aries",
+   "astroKind": "sign",
+   "astroLine": "Aries",
+   "glyph": "♈",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": "https://en.wikipedia.org/wiki/The_Emperor_(tarot_card)",
+   "hebrew": "Heh",
+   "hebrewGlyph": "ה",
+   "path": 15,
+   "note": null,
+   "art": {
+    "s": "art/c04-044aba8f8c-s.jpg",
+    "l": "art/c04-044aba8f8c-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "structure",
+     "protection",
+     "steadiness"
+    ],
+    "up": "A steady figure on stone steps. Structure isn't a cage; it's what lets good things stand. Set your boundaries, make your plan, and hold your ground with calm, kind strength.",
+    "rev": "Too rigid or too loose: control that has stiffened, or a foundation that has gone missing. Look for the steadiness that protects without hardening."
+   }
+  },
+  {
+   "index": 5,
+   "id": "major-05-hierophant",
+   "name": "The Hierophant",
+   "arcana": "major",
+   "numeral": "V",
+   "number": 5,
+   "suit": null,
+   "element": "Earth",
+   "astro": "Taurus",
+   "astroKind": "sign",
+   "astroLine": "Taurus",
+   "glyph": "♉",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": "https://en.wikipedia.org/wiki/The_Hierophant",
+   "hebrew": "Vav",
+   "hebrewGlyph": "ו",
+   "path": 16,
+   "note": null,
+   "art": {
+    "s": "art/c05-e5a7044bb8-s.jpg",
+    "l": "art/c05-e5a7044bb8-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "tradition",
+     "learning",
+     "belonging"
+    ],
+    "up": "An open book and crossed keys in a garden cloister. Wisdom handed down: teachers, rituals and the comfort of belonging to something older than you. Learn from what has been tested.",
+    "rev": "Outgrowing a rule, or following one that no longer fits. It may be time to write your own tradition: keep what's true and leave what isn't."
+   }
+  },
+  {
+   "index": 6,
+   "id": "major-06-lovers",
+   "name": "The Lovers",
+   "arcana": "major",
+   "numeral": "VI",
+   "number": 6,
+   "suit": null,
+   "element": "Air",
+   "astro": "Gemini",
+   "astroKind": "sign",
+   "astroLine": "Gemini",
+   "glyph": "♊",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": "https://en.wikipedia.org/wiki/The_Lovers",
+   "hebrew": "Zayin",
+   "hebrewGlyph": "ז",
+   "path": 17,
+   "note": null,
+   "art": {
+    "s": "art/c06-3f7ebf01b2-s.jpg",
+    "l": "art/c06-3f7ebf01b2-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "love",
+     "choice",
+     "alignment"
+    ],
+    "up": "Two paths meeting under a winged sun. A card of real connection, and of choosing with your whole self. When your values and your heart point the same way, follow them together.",
+    "rev": "A choice made from fear, or two hearts out of step. Be honest about what you truly value; alignment comes back when you are."
+   }
+  },
+  {
+   "index": 7,
+   "id": "major-07-chariot",
+   "name": "The Chariot",
+   "arcana": "major",
+   "numeral": "VII",
+   "number": 7,
+   "suit": null,
+   "element": "Water",
+   "astro": "Cancer",
+   "astroKind": "sign",
+   "astroLine": "Cancer",
+   "glyph": "♋",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": "https://en.wikipedia.org/wiki/The_Chariot_(tarot_card)",
+   "hebrew": "Cheth",
+   "hebrewGlyph": "ח",
+   "path": 18,
+   "note": null,
+   "art": {
+    "s": "art/c07-ca7045f0e5-s.jpg",
+    "l": "art/c07-ca7045f0e5-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "direction",
+     "willpower",
+     "momentum"
+    ],
+    "up": "The cart is ready and the road is open. Gather your will and go. Victory comes from steering, not forcing: keep your different strengths pulling the same way.",
+    "rev": "Wheels spinning, or pulling in two directions at once. Stop, choose one destination, and the road will make sense again."
+   }
+  },
+  {
+   "index": 8,
+   "id": "major-08-strength",
+   "name": "Strength",
+   "arcana": "major",
+   "numeral": "VIII",
+   "number": 8,
+   "suit": null,
+   "element": "Fire",
+   "astro": "Leo",
+   "astroKind": "sign",
+   "astroLine": "Leo",
+   "glyph": "♌",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": "https://en.wikipedia.org/wiki/Strength_(tarot_card)",
+   "hebrew": "Teth",
+   "hebrewGlyph": "ט",
+   "path": 19,
+   "note": null,
+   "art": {
+    "s": "art/c08-96602af01c-s.jpg",
+    "l": "art/c08-96602af01c-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "gentle courage",
+     "patience",
+     "compassion"
+    ],
+    "up": "A fox's paw resting on a great cow's nose: the softest touch steadies the strongest heart. Real strength is patience, tenderness and staying calm with whatever is wild in you.",
+    "rev": "Self-doubt, or forcing what needs coaxing. Be gentle with yourself first; courage grows back from kindness, not pressure."
+   }
+  },
+  {
+   "index": 9,
+   "id": "major-09-hermit",
+   "name": "The Hermit",
+   "arcana": "major",
+   "numeral": "IX",
+   "number": 9,
+   "suit": null,
+   "element": "Earth",
+   "astro": "Virgo",
+   "astroKind": "sign",
+   "astroLine": "Virgo",
+   "glyph": "♍",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": "https://en.wikipedia.org/wiki/The_Hermit_(tarot_card)",
+   "hebrew": "Yod",
+   "hebrewGlyph": "י",
+   "path": 20,
+   "note": null,
+   "art": {
+    "s": "art/c09-d070769f14-s.jpg",
+    "l": "art/c09-d070769f14-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "solitude",
+     "reflection",
+     "inner light"
+    ],
+    "up": "A lantern on a mountain path in the blue hour. Step back, go quiet, look inward. The answer you're looking for is lit from within, and it shows best away from the crowd.",
+    "rev": "Solitude that has gone on too long, or the quiet you keep avoiding. Either come back toward others, or finally take the time alone you've been putting off."
+   }
+  },
+  {
+   "index": 10,
+   "id": "major-10-wheel-of-fortune",
+   "name": "Wheel of Fortune",
+   "arcana": "major",
+   "numeral": "X",
+   "number": 10,
+   "suit": null,
+   "element": null,
+   "astro": "Jupiter",
+   "astroKind": "planet",
+   "astroLine": "Jupiter",
+   "glyph": "♃",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": null,
+   "hebrew": "Kaph",
+   "hebrewGlyph": "כ",
+   "path": 21,
+   "note": "Liber 777 gives Jupiter (path 21). Wikipedia's card page names only the four fixed signs on the wheel's creatures.",
+   "art": {
+    "s": "art/c10-4395194f3a-s.jpg",
+    "l": "art/c10-4395194f3a-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "cycles",
+     "change",
+     "luck"
+    ],
+    "up": "The great wheel turning through every season. Change is coming, and some of it is luck you didn't plan. Ride the turn with an open heart.",
+    "rev": "A season that feels stuck, or resistance to a change already underway. You can't stop the wheel, but you can choose how you meet its next turn."
+   }
+  },
+  {
+   "index": 11,
+   "id": "major-11-justice",
+   "name": "Justice",
+   "arcana": "major",
+   "numeral": "XI",
+   "number": 11,
+   "suit": null,
+   "element": "Air",
+   "astro": "Libra",
+   "astroKind": "sign",
+   "astroLine": "Libra",
+   "glyph": "♎",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": "https://en.wikipedia.org/wiki/Justice_(tarot_card)",
+   "hebrew": "Lamed",
+   "hebrewGlyph": "ל",
+   "path": 22,
+   "note": null,
+   "art": {
+    "s": "art/c11-0f8b09c008-s.jpg",
+    "l": "art/c11-0f8b09c008-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "truth",
+     "fairness",
+     "consequences"
+    ],
+    "up": "Scales and an upright sword before a red curtain. Clear eyes, honest accounts, fair choices. What you put in comes back to you; tell the truth and let it set things right.",
+    "rev": "Something unbalanced or unfairly weighed. Look at where you haven't been honest, with others or with yourself, and make the correction that's yours to make."
+   }
+  },
+  {
+   "index": 12,
+   "id": "major-12-hanged-man",
+   "name": "The Hanged Man",
+   "arcana": "major",
+   "numeral": "XII",
+   "number": 12,
+   "suit": null,
+   "element": "Water",
+   "astro": "Water",
+   "astroKind": "element",
+   "astroLine": "Water (element)",
+   "glyph": "🜄",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": null,
+   "hebrew": "Mem",
+   "hebrewGlyph": "מ",
+   "path": 23,
+   "note": "Liber 777 gives Water (path 23).",
+   "art": {
+    "s": "art/c12-7505ba802c-s.jpg",
+    "l": "art/c12-7505ba802c-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "pause",
+     "surrender",
+     "a new view"
+    ],
+    "up": "The cow and fox look into the pond and see the world upside down. Pause. Let go of the need to push. A different angle shows you what effort couldn't.",
+    "rev": "Stalling dressed up as patience, or a sacrifice that has gone on too long. If the waiting has taught you what it can, it's time to move."
+   }
+  },
+  {
+   "index": 13,
+   "id": "major-13-death",
+   "name": "Death",
+   "arcana": "major",
+   "numeral": "XIII",
+   "number": 13,
+   "suit": null,
+   "element": "Water",
+   "astro": "Scorpio",
+   "astroKind": "sign",
+   "astroLine": "Scorpio",
+   "glyph": "♏",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": "https://en.wikipedia.org/wiki/Death_(tarot_card)",
+   "hebrew": "Nun",
+   "hebrewGlyph": "נ",
+   "path": 24,
+   "note": null,
+   "art": {
+    "s": "art/c13-da614e66d1-s.jpg",
+    "l": "art/c13-da614e66d1-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "endings",
+     "transformation",
+     "release"
+    ],
+    "up": "A black flag with a white rose, and a path walking on toward sunrise. An ending that makes room for what comes next. Not a loss to fear, but a door closing so another can open.",
+    "rev": "Holding on to something that has already ended. Let it finish. The new season can't begin while you keep one foot in the last one."
+   }
+  },
+  {
+   "index": 14,
+   "id": "major-14-temperance",
+   "name": "Temperance",
+   "arcana": "major",
+   "numeral": "XIV",
+   "number": 14,
+   "suit": null,
+   "element": "Fire",
+   "astro": "Sagittarius",
+   "astroKind": "sign",
+   "astroLine": "Sagittarius",
+   "glyph": "♐",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": "https://en.wikipedia.org/wiki/Temperance_(tarot_card)",
+   "hebrew": "Samekh",
+   "hebrewGlyph": "ס",
+   "path": 25,
+   "note": null,
+   "art": {
+    "s": "art/c14-65730dffdd-s.jpg",
+    "l": "art/c14-65730dffdd-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "balance",
+     "blending",
+     "patience"
+    ],
+    "up": "One hoof in the stream, water poured from cup to cup. Patience and the middle way. Blend what's different slowly, until it becomes something new and whole.",
+    "rev": "Too much of one thing and too little of another. Something is out of balance: slow down and pour more gently."
+   }
+  },
+  {
+   "index": 15,
+   "id": "major-15-devil",
+   "name": "The Devil",
+   "arcana": "major",
+   "numeral": "XV",
+   "number": 15,
+   "suit": null,
+   "element": "Earth",
+   "astro": "Capricorn",
+   "astroKind": "sign",
+   "astroLine": "Capricorn",
+   "glyph": "♑",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": "https://en.wikipedia.org/wiki/The_Devil_(tarot_card)",
+   "hebrew": "Ayin",
+   "hebrewGlyph": "ע",
+   "path": 26,
+   "note": null,
+   "art": {
+    "s": "art/c15-8473eee050-s.jpg",
+    "l": "art/c15-8473eee050-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "attachment",
+     "habits",
+     "loose chains"
+    ],
+    "up": "Chains around two necks, loose enough to slip. This card is about the habits, fears and pulls that hold us. Name what binds you; most of these chains were never locked.",
+    "rev": "The grip loosening: a pattern breaking, waking up to what has been steering you. Freedom starts the moment you see the chain."
+   }
+  },
+  {
+   "index": 16,
+   "id": "major-16-tower",
+   "name": "The Tower",
+   "arcana": "major",
+   "numeral": "XVI",
+   "number": 16,
+   "suit": null,
+   "element": null,
+   "astro": "Mars",
+   "astroKind": "planet",
+   "astroLine": "Mars",
+   "glyph": "♂",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": "https://en.wikipedia.org/wiki/The_Tower_(tarot_card)",
+   "hebrew": "Peh",
+   "hebrewGlyph": "פ",
+   "path": 27,
+   "note": null,
+   "art": {
+    "s": "art/c16-ff9ac6f864-s.jpg",
+    "l": "art/c16-ff9ac6f864-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "upheaval",
+     "revelation",
+     "sudden truth"
+    ],
+    "up": "Lightning, a crown knocked loose, the cow and fox in the air. Sudden change breaks what was built on a false foundation. It's frightening, and it clears the ground for something true.",
+    "rev": "Avoiding a collapse that needs to happen, or the aftershock of one that already did. Let it fall where it must, and rebuild on what's real."
+   }
+  },
+  {
+   "index": 17,
+   "id": "major-17-star",
+   "name": "The Star",
+   "arcana": "major",
+   "numeral": "XVII",
+   "number": 17,
+   "suit": null,
+   "element": "Air",
+   "astro": "Aquarius",
+   "astroKind": "sign",
+   "astroLine": "Aquarius",
+   "glyph": "♒",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": "https://en.wikipedia.org/wiki/The_Star_(tarot_card)",
+   "hebrew": "Tzaddi",
+   "hebrewGlyph": "צ",
+   "path": 28,
+   "note": null,
+   "art": {
+    "s": "art/c17-21c5617b0f-s.jpg",
+    "l": "art/c17-21c5617b0f-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "hope",
+     "healing",
+     "renewal"
+    ],
+    "up": "A great star over still water, and pitchers pouring back into the earth. After the storm comes healing. Hope is quiet but real; let yourself be renewed, and share what you're given.",
+    "rev": "Hope feeling far away, or forgetting to refill yourself. The star hasn't gone anywhere. Look up, and start with one small kindness to yourself."
+   }
+  },
+  {
+   "index": 18,
+   "id": "major-18-moon",
+   "name": "The Moon",
+   "arcana": "major",
+   "numeral": "XVIII",
+   "number": 18,
+   "suit": null,
+   "element": "Water",
+   "astro": "Pisces",
+   "astroKind": "sign",
+   "astroLine": "Pisces",
+   "glyph": "♓",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": "https://en.wikipedia.org/wiki/The_Moon_(tarot_card)",
+   "hebrew": "Qoph",
+   "hebrewGlyph": "ק",
+   "path": 29,
+   "note": null,
+   "art": {
+    "s": "art/c18-44d81c2c02-s.jpg",
+    "l": "art/c18-44d81c2c02-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "dreams",
+     "uncertainty",
+     "instinct"
+    ],
+    "up": "A moon between two towers, and a path winding through the half-dark. Not everything is clear yet, and that's all right. Trust your instincts, and don't believe every shadow.",
+    "rev": "Confusion lifting, or fears losing their hold. What looked strange in the dark looks smaller in the morning."
+   }
+  },
+  {
+   "index": 19,
+   "id": "major-19-sun",
+   "name": "The Sun",
+   "arcana": "major",
+   "numeral": "XIX",
+   "number": 19,
+   "suit": null,
+   "element": null,
+   "astro": "Sun",
+   "astroKind": "planet",
+   "astroLine": "Sun",
+   "glyph": "☉",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": null,
+   "hebrew": "Resh",
+   "hebrewGlyph": "ר",
+   "path": 30,
+   "note": "Liber 777 gives Sol (path 30). Wikipedia's card page associates Leo instead, the sign the Sun rules.",
+   "art": {
+    "s": "art/c19-2346691e61-s.jpg",
+    "l": "art/c19-2346691e61-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "joy",
+     "warmth",
+     "success"
+    ],
+    "up": "Sunflowers, a red banner, and a fox riding on a happy cow's back. Pure joy, vitality and things going right. Let yourself be seen and enjoy the light; you've earned it.",
+    "rev": "Joy dimmed by worry, or celebration put off for later. The sun is still shining behind the clouds; let a little of it in."
+   }
+  },
+  {
+   "index": 20,
+   "id": "major-20-judgement",
+   "name": "Judgement",
+   "arcana": "major",
+   "numeral": "XX",
+   "number": 20,
+   "suit": null,
+   "element": "Fire",
+   "astro": "Fire",
+   "astroKind": "element",
+   "astroLine": "Fire (element)",
+   "glyph": "🜂",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": null,
+   "hebrew": "Shin",
+   "hebrewGlyph": "ש",
+   "path": 31,
+   "note": "Liber 777 gives Fire (path 31, as The Angel or Last Judgement).",
+   "art": {
+    "s": "art/c20-28dd44adcc-s.jpg",
+    "l": "art/c20-28dd44adcc-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "awakening",
+     "calling",
+     "a fresh start"
+    ],
+    "up": "A trumpet in the clouds, and the cow and fox lifting their heads from the old stone. A call to wake up and become who you're meant to be. Forgive the past and answer it.",
+    "rev": "Ignoring a call, or judging yourself too harshly to answer it. You're allowed a fresh start, and you don't have to earn it first."
+   }
+  },
+  {
+   "index": 21,
+   "id": "major-21-world",
+   "name": "The World",
+   "arcana": "major",
+   "numeral": "XXI",
+   "number": 21,
+   "suit": null,
+   "element": null,
+   "astro": "Saturn",
+   "astroKind": "planet",
+   "astroLine": "Saturn",
+   "glyph": "♄",
+   "checked": "https://hermetic.com/crowley/libers/lib777/table-i",
+   "crossChecked": null,
+   "hebrew": "Tav",
+   "hebrewGlyph": "ת",
+   "path": 32,
+   "note": "Liber 777 gives Saturn (path 32, as The Universe). Wikipedia's card page names the letter Tav and the four fixed-sign creatures.",
+   "art": {
+    "s": "art/c21-1c0ba85cf9-s.jpg",
+    "l": "art/c21-1c0ba85cf9-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "completion",
+     "wholeness",
+     "arrival"
+    ],
+    "up": "A wreath around the cow and fox, with four creatures in the corners. A circle completed. You've arrived somewhere real: celebrate it, and know a new journey begins from here.",
+    "rev": "Almost finished, but not quite. Tie up the last loose end; closure is closer than it feels."
+   }
+  },
+  {
+   "index": 22,
+   "id": "wands-01-ace",
+   "name": "Ace of Wands",
+   "arcana": "minor",
+   "numeral": "A",
+   "number": 1,
+   "suit": "Wands",
+   "rank": "Ace",
+   "element": "Fire",
+   "glyph": "🜂",
+   "note": null,
+   "astro": "Fire",
+   "astroKind": "element",
+   "astroLine": "Root of the powers of Fire",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c22-a9b1ff8cd8-s.jpg",
+    "l": "art/c22-a9b1ff8cd8-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "a spark",
+     "inspiration",
+     "new energy"
+    ],
+    "up": "A budding wand falls out of a clear sky toward the cow and fox. A spark: a new idea, passion or calling. Catch it while it's warm and give it somewhere to grow.",
+    "rev": "A spark that won't catch, or energy with nowhere to go. Wait for a real fire rather than forcing one."
+   }
+  },
+  {
+   "index": 23,
+   "id": "wands-02-two",
+   "name": "Two of Wands",
+   "arcana": "minor",
+   "numeral": "2",
+   "number": 2,
+   "suit": "Wands",
+   "rank": "Two",
+   "element": "Fire",
+   "glyph": "♂♈",
+   "note": null,
+   "thothTitle": "Dominion",
+   "astro": "Aries",
+   "astroKind": "decan",
+   "sign": "Aries",
+   "decan": 1,
+   "ruler": "Mars",
+   "astroLine": "Mars in Aries (1st decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c23-622818ca0a-s.jpg",
+    "l": "art/c23-622818ca0a-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "planning",
+     "the wider world",
+     "decisions"
+    ],
+    "up": "A globe on a terrace above the sea. You've begun something, and now the world opens up. Plan your next step; the bigger picture is waiting for you.",
+    "rev": "Fear of leaving the familiar, or plans that stay plans. Small, real steps beat perfect maps."
+   }
+  },
+  {
+   "index": 24,
+   "id": "wands-03-three",
+   "name": "Three of Wands",
+   "arcana": "minor",
+   "numeral": "3",
+   "number": 3,
+   "suit": "Wands",
+   "rank": "Three",
+   "element": "Fire",
+   "glyph": "☉♈",
+   "note": null,
+   "thothTitle": "Virtue",
+   "astro": "Aries",
+   "astroKind": "decan",
+   "sign": "Aries",
+   "decan": 2,
+   "ruler": "Sun",
+   "astroLine": "Sun in Aries (2nd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c24-b6d87953d1-s.jpg",
+    "l": "art/c24-b6d87953d1-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "expansion",
+     "foresight",
+     "ships coming in"
+    ],
+    "up": "Ships sailing out into a sunset sea while the cow and fox watch. What you set in motion is moving. Look ahead with confidence; your efforts are going out into the world.",
+    "rev": "Delays, or looking back instead of ahead. Be patient with the voyage. Not every ship is late; some are simply far."
+   }
+  },
+  {
+   "index": 25,
+   "id": "wands-04-four",
+   "name": "Four of Wands",
+   "arcana": "minor",
+   "numeral": "4",
+   "number": 4,
+   "suit": "Wands",
+   "rank": "Four",
+   "element": "Fire",
+   "glyph": "♀♈",
+   "note": null,
+   "thothTitle": "Completion",
+   "astro": "Aries",
+   "astroKind": "decan",
+   "sign": "Aries",
+   "decan": 3,
+   "ruler": "Venus",
+   "astroLine": "Venus in Aries (3rd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c25-1c873e2d6d-s.jpg",
+    "l": "art/c25-1c873e2d6d-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "celebration",
+     "home",
+     "homecoming"
+    ],
+    "up": "A garland hung between four wands in front of a house. Celebration, stability and coming home. Gather the people you love and mark how far you've come.",
+    "rev": "Home feels unsettled, or the celebration has been postponed. Peace returns when you tend the foundations."
+   }
+  },
+  {
+   "index": 26,
+   "id": "wands-05-five",
+   "name": "Five of Wands",
+   "arcana": "minor",
+   "numeral": "5",
+   "number": 5,
+   "suit": "Wands",
+   "rank": "Five",
+   "element": "Fire",
+   "glyph": "♄♌",
+   "note": null,
+   "thothTitle": "Strife",
+   "astro": "Leo",
+   "astroKind": "decan",
+   "sign": "Leo",
+   "decan": 1,
+   "ruler": "Saturn",
+   "astroLine": "Saturn in Leo (1st decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c26-a5068bbb76-s.jpg",
+    "l": "art/c26-a5068bbb76-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "friction",
+     "competition",
+     "sparring"
+    ],
+    "up": "Five wands clashing in the air. Friction, competing ideas, a little chaos. Not every conflict is a war; some are how better ideas get made.",
+    "rev": "Avoiding a disagreement that needs to happen, or a long fight finally ending. Look for the common ground under the noise."
+   }
+  },
+  {
+   "index": 27,
+   "id": "wands-06-six",
+   "name": "Six of Wands",
+   "arcana": "minor",
+   "numeral": "6",
+   "number": 6,
+   "suit": "Wands",
+   "rank": "Six",
+   "element": "Fire",
+   "glyph": "♃♌",
+   "note": null,
+   "thothTitle": "Victory",
+   "astro": "Leo",
+   "astroKind": "decan",
+   "sign": "Leo",
+   "decan": 2,
+   "ruler": "Jupiter",
+   "astroLine": "Jupiter in Leo (2nd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c27-2112e8bc52-s.jpg",
+    "l": "art/c27-2112e8bc52-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "victory",
+     "recognition",
+     "pride"
+    ],
+    "up": "A laurel wreath on a wand, and a crowned cow walking the road home. Victory and recognition. Let yourself be proud; you did this.",
+    "rev": "Success that feels hollow, or applause that hasn't come. Your worth doesn't depend on the parade."
+   }
+  },
+  {
+   "index": 28,
+   "id": "wands-07-seven",
+   "name": "Seven of Wands",
+   "arcana": "minor",
+   "numeral": "7",
+   "number": 7,
+   "suit": "Wands",
+   "rank": "Seven",
+   "element": "Fire",
+   "glyph": "♂♌",
+   "note": null,
+   "thothTitle": "Valour",
+   "astro": "Leo",
+   "astroKind": "decan",
+   "sign": "Leo",
+   "decan": 3,
+   "ruler": "Mars",
+   "astroLine": "Mars in Leo (3rd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c28-fd83385a95-s.jpg",
+    "l": "art/c28-fd83385a95-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "standing your ground",
+     "conviction",
+     "courage"
+    ],
+    "up": "On the cliff's edge, holding the high ground. Defend what matters, even when it's uphill. You have more footing than you think.",
+    "rev": "Worn out from defending everything, or giving up ground worth keeping. Choose which battles are truly yours."
+   }
+  },
+  {
+   "index": 29,
+   "id": "wands-08-eight",
+   "name": "Eight of Wands",
+   "arcana": "minor",
+   "numeral": "8",
+   "number": 8,
+   "suit": "Wands",
+   "rank": "Eight",
+   "element": "Fire",
+   "glyph": "☿♐",
+   "note": null,
+   "thothTitle": "Swiftness",
+   "astro": "Sagittarius",
+   "astroKind": "decan",
+   "sign": "Sagittarius",
+   "decan": 1,
+   "ruler": "Mercury",
+   "astroLine": "Mercury in Sagittarius (1st decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c29-09981763e1-s.jpg",
+    "l": "art/c29-09981763e1-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "swiftness",
+     "momentum",
+     "messages"
+    ],
+    "up": "Eight wands flying through clear sky. Things move quickly now: news, travel, momentum. Ride the speed and keep your aim true.",
+    "rev": "Delays, crossed signals, energy scattered in too many directions. Slow down and let things land one at a time."
+   }
+  },
+  {
+   "index": 30,
+   "id": "wands-09-nine",
+   "name": "Nine of Wands",
+   "arcana": "minor",
+   "numeral": "9",
+   "number": 9,
+   "suit": "Wands",
+   "rank": "Nine",
+   "element": "Fire",
+   "glyph": "☽♐",
+   "note": null,
+   "thothTitle": "Strength",
+   "astro": "Sagittarius",
+   "astroKind": "decan",
+   "sign": "Sagittarius",
+   "decan": 2,
+   "ruler": "Moon",
+   "astroLine": "Moon in Sagittarius (2nd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c30-f4e7852f01-s.jpg",
+    "l": "art/c30-f4e7852f01-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "resilience",
+     "the last stretch",
+     "guardedness"
+    ],
+    "up": "Tired but still standing, wands at the ready. You've been through a lot, and you're nearly there. Rest where you can; the last stretch is shorter than it looks.",
+    "rev": "Guardedness turning into a wall, or running on fumes. You don't have to hold the line alone; let someone carry a wand."
+   }
+  },
+  {
+   "index": 31,
+   "id": "wands-10-ten",
+   "name": "Ten of Wands",
+   "arcana": "minor",
+   "numeral": "10",
+   "number": 10,
+   "suit": "Wands",
+   "rank": "Ten",
+   "element": "Fire",
+   "glyph": "♄♐",
+   "note": null,
+   "thothTitle": "Oppression",
+   "astro": "Sagittarius",
+   "astroKind": "decan",
+   "sign": "Sagittarius",
+   "decan": 3,
+   "ruler": "Saturn",
+   "astroLine": "Saturn in Sagittarius (3rd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c31-8096c3b179-s.jpg",
+    "l": "art/c31-8096c3b179-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "burden",
+     "responsibility",
+     "carrying too much"
+    ],
+    "up": "The cow carries a great bundle of wands down the path while the fox walks beside her. A heavy load, taken on out of love or duty. Ask what is truly yours to carry.",
+    "rev": "Setting something down at last, or turning away help that's offered. Lighten the load and you'll walk further."
+   }
+  },
+  {
+   "index": 32,
+   "id": "wands-11-page",
+   "name": "Page of Wands",
+   "arcana": "minor",
+   "numeral": "P",
+   "number": null,
+   "suit": "Wands",
+   "rank": "Page",
+   "element": "Fire",
+   "glyph": "🜂",
+   "note": null,
+   "astro": "Fire",
+   "astroKind": "court",
+   "astroLine": "Fire court (elemental pairings vary by tradition)",
+   "checked": null,
+   "art": {
+    "s": "art/c32-50a84aa62f-s.jpg",
+    "l": "art/c32-50a84aa62f-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "curiosity",
+     "enthusiasm",
+     "a new adventure"
+    ],
+    "up": "A young fox looks up at a budding wand with a feather tied to it. Fresh curiosity and the itch to explore. Follow the spark, even if you're only beginning.",
+    "rev": "Enthusiasm without follow-through, or doubt dampening a good idea. Pick one adventure and actually start it."
+   }
+  },
+  {
+   "index": 33,
+   "id": "wands-12-knight",
+   "name": "Knight of Wands",
+   "arcana": "minor",
+   "numeral": "Kn",
+   "number": null,
+   "suit": "Wands",
+   "rank": "Knight",
+   "element": "Fire",
+   "glyph": "🜂",
+   "note": null,
+   "astro": "Fire",
+   "astroKind": "court",
+   "astroLine": "Fire court (elemental pairings vary by tradition)",
+   "checked": null,
+   "art": {
+    "s": "art/c33-4cb0d6c8ee-s.jpg",
+    "l": "art/c33-4cb0d6c8ee-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "action",
+     "adventure",
+     "boldness"
+    ],
+    "up": "Galloping across open country. Bold action, adventure and passion in motion. Go after it, but don't leave your heart behind in the dust.",
+    "rev": "Rushing in, burning out, or charging the wrong way. Courage works best with a little aim."
+   }
+  },
+  {
+   "index": 34,
+   "id": "wands-13-queen",
+   "name": "Queen of Wands",
+   "arcana": "minor",
+   "numeral": "Q",
+   "number": null,
+   "suit": "Wands",
+   "rank": "Queen",
+   "element": "Fire",
+   "glyph": "🜂",
+   "note": null,
+   "astro": "Fire",
+   "astroKind": "court",
+   "astroLine": "Fire court (elemental pairings vary by tradition)",
+   "checked": null,
+   "art": {
+    "s": "art/c34-f883af293a-s.jpg",
+    "l": "art/c34-f883af293a-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "warmth",
+     "confidence",
+     "magnetism"
+    ],
+    "up": "A fox on a sunlit throne, a black cat at her feet and sunflowers blooming. Warmth, confidence and creative fire. Shine as yourself; people are drawn to your light.",
+    "rev": "Fire turned inward as self-doubt, or warmth turned sharp. Rekindle your confidence by doing what you love."
+   }
+  },
+  {
+   "index": 35,
+   "id": "wands-14-king",
+   "name": "King of Wands",
+   "arcana": "minor",
+   "numeral": "K",
+   "number": null,
+   "suit": "Wands",
+   "rank": "King",
+   "element": "Fire",
+   "glyph": "🜂",
+   "note": null,
+   "astro": "Fire",
+   "astroKind": "court",
+   "astroLine": "Fire court (elemental pairings vary by tradition)",
+   "checked": null,
+   "art": {
+    "s": "art/c35-291baa2347-s.jpg",
+    "l": "art/c35-291baa2347-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "vision",
+     "leadership",
+     "inspiration"
+    ],
+    "up": "A cow beside a carved throne, a wand in bloom. A leader who sees the big picture and lights the way for others. Act on your vision with integrity.",
+    "rev": "Vision without patience, or a temper running hot. Lead by example, not by force."
+   }
+  },
+  {
+   "index": 36,
+   "id": "cups-01-ace",
+   "name": "Ace of Cups",
+   "arcana": "minor",
+   "numeral": "A",
+   "number": 1,
+   "suit": "Cups",
+   "rank": "Ace",
+   "element": "Water",
+   "glyph": "🜄",
+   "note": null,
+   "astro": "Water",
+   "astroKind": "element",
+   "astroLine": "Root of the powers of Water",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c36-8a57a916bf-s.jpg",
+    "l": "art/c36-8a57a916bf-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "new love",
+     "overflowing feeling",
+     "healing"
+    ],
+    "up": "A dove above a golden cup spilling into a lily pond. A new feeling, love or healing pouring in. Open your heart and let it overflow.",
+    "rev": "Feelings held back, or love blocked by an old hurt. Let the cup refill slowly; it will."
+   }
+  },
+  {
+   "index": 37,
+   "id": "cups-02-two",
+   "name": "Two of Cups",
+   "arcana": "minor",
+   "numeral": "2",
+   "number": 2,
+   "suit": "Cups",
+   "rank": "Two",
+   "element": "Water",
+   "glyph": "♀♋",
+   "note": null,
+   "thothTitle": "Love",
+   "astro": "Cancer",
+   "astroKind": "decan",
+   "sign": "Cancer",
+   "decan": 1,
+   "ruler": "Venus",
+   "astroLine": "Venus in Cancer (1st decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c37-bbdd3aa12d-s.jpg",
+    "l": "art/c37-bbdd3aa12d-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "partnership",
+     "mutual care",
+     "connection"
+    ],
+    "up": "The cow and fox leaning close over two cups beneath a winged lion. Partnership, mutual care and a bond that's chosen. Meet each other halfway, heart to heart.",
+    "rev": "A connection out of balance, or a misunderstanding. Talk honestly; most rifts heal at eye level."
+   }
+  },
+  {
+   "index": 38,
+   "id": "cups-03-three",
+   "name": "Three of Cups",
+   "arcana": "minor",
+   "numeral": "3",
+   "number": 3,
+   "suit": "Cups",
+   "rank": "Three",
+   "element": "Water",
+   "glyph": "☿♋",
+   "note": null,
+   "thothTitle": "Abundance",
+   "astro": "Cancer",
+   "astroKind": "decan",
+   "sign": "Cancer",
+   "decan": 2,
+   "ruler": "Mercury",
+   "astroLine": "Mercury in Cancer (2nd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c38-8f03f75b0c-s.jpg",
+    "l": "art/c38-8f03f75b0c-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "friendship",
+     "celebration",
+     "community"
+    ],
+    "up": "Three friends, the cow, the fox and a little cat, raising cups among grapes and pumpkins. Friendship, celebration and the joy of good company. Gather your people.",
+    "rev": "Too much of a good time, or feeling left outside the circle. Seek out the friends who make you feel at home."
+   }
+  },
+  {
+   "index": 39,
+   "id": "cups-04-four",
+   "name": "Four of Cups",
+   "arcana": "minor",
+   "numeral": "4",
+   "number": 4,
+   "suit": "Cups",
+   "rank": "Four",
+   "element": "Water",
+   "glyph": "☽♋",
+   "note": null,
+   "thothTitle": "Luxury",
+   "astro": "Cancer",
+   "astroKind": "decan",
+   "sign": "Cancer",
+   "decan": 3,
+   "ruler": "Moon",
+   "astroLine": "Moon in Cancer (3rd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c39-d469ff2ba8-s.jpg",
+    "l": "art/c39-d469ff2ba8-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "contemplation",
+     "boredom",
+     "an unseen offer"
+    ],
+    "up": "Resting beneath a tree while a cup floats in, unnoticed. Withdrawal, boredom or quiet reflection. Rest if you need to, but notice what's being offered.",
+    "rev": "Waking up from a slump and ready to say yes to something new. Look up: the offer is still there."
+   }
+  },
+  {
+   "index": 40,
+   "id": "cups-05-five",
+   "name": "Five of Cups",
+   "arcana": "minor",
+   "numeral": "5",
+   "number": 5,
+   "suit": "Cups",
+   "rank": "Five",
+   "element": "Water",
+   "glyph": "♂♏",
+   "note": null,
+   "thothTitle": "Disappointment",
+   "astro": "Scorpio",
+   "astroKind": "decan",
+   "sign": "Scorpio",
+   "decan": 1,
+   "ruler": "Mars",
+   "astroLine": "Mars in Scorpio (1st decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c40-b67332e075-s.jpg",
+    "l": "art/c40-b67332e075-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "grief",
+     "regret",
+     "what remains"
+    ],
+    "up": "Spilled cups by the river and a fox looking down at them. Loss and regret. Grieve what's gone, and when you're ready, turn around: two cups are still standing.",
+    "rev": "Healing after a loss, forgiving, moving on. The bridge across the river is open."
+   }
+  },
+  {
+   "index": 41,
+   "id": "cups-06-six",
+   "name": "Six of Cups",
+   "arcana": "minor",
+   "numeral": "6",
+   "number": 6,
+   "suit": "Cups",
+   "rank": "Six",
+   "element": "Water",
+   "glyph": "☉♏",
+   "note": null,
+   "thothTitle": "Pleasure",
+   "astro": "Scorpio",
+   "astroKind": "decan",
+   "sign": "Scorpio",
+   "decan": 2,
+   "ruler": "Sun",
+   "astroLine": "Sun in Scorpio (2nd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c41-35f8e5e054-s.jpg",
+    "l": "art/c41-35f8e5e054-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "nostalgia",
+     "innocence",
+     "kindness"
+    ],
+    "up": "A calf offering a cup of flowers in a cottage garden. Sweet memories, simple kindness and childlike joy. Revisit what made you happy, and give a little gift.",
+    "rev": "Stuck in the past, or remembering it more kindly than it was. Bring the good of then into now."
+   }
+  },
+  {
+   "index": 42,
+   "id": "cups-07-seven",
+   "name": "Seven of Cups",
+   "arcana": "minor",
+   "numeral": "7",
+   "number": 7,
+   "suit": "Cups",
+   "rank": "Seven",
+   "element": "Water",
+   "glyph": "♀♏",
+   "note": null,
+   "thothTitle": "Debauch",
+   "astro": "Scorpio",
+   "astroKind": "decan",
+   "sign": "Scorpio",
+   "decan": 3,
+   "ruler": "Venus",
+   "astroLine": "Venus in Scorpio (3rd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c42-be1eb11664-s.jpg",
+    "l": "art/c42-be1eb11664-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "choices",
+     "daydreams",
+     "illusion"
+    ],
+    "up": "Seven cups in the clouds, each holding a different dream. So many options: some real, some fantasy. Dream freely, then choose with clear eyes.",
+    "rev": "Clarity returning, or a decision finally made. Choose the dream you'll actually tend."
+   }
+  },
+  {
+   "index": 43,
+   "id": "cups-08-eight",
+   "name": "Eight of Cups",
+   "arcana": "minor",
+   "numeral": "8",
+   "number": 8,
+   "suit": "Cups",
+   "rank": "Eight",
+   "element": "Water",
+   "glyph": "♄♓",
+   "note": null,
+   "thothTitle": "Indolence",
+   "astro": "Pisces",
+   "astroKind": "decan",
+   "sign": "Pisces",
+   "decan": 1,
+   "ruler": "Saturn",
+   "astroLine": "Saturn in Pisces (1st decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c43-8645fe3291-s.jpg",
+    "l": "art/c43-8645fe3291-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "walking away",
+     "deeper meaning",
+     "the journey"
+    ],
+    "up": "Eight cups left on the steps as the cow and fox walk a moonlit path together. Walking away from what no longer fills you, to look for something truer.",
+    "rev": "Staying, or coming back. The search may be over and you get to come home to what fulfills you; or you may be staying out of tiredness. Only you know which."
+   }
+  },
+  {
+   "index": 44,
+   "id": "cups-09-nine",
+   "name": "Nine of Cups",
+   "arcana": "minor",
+   "numeral": "9",
+   "number": 9,
+   "suit": "Cups",
+   "rank": "Nine",
+   "element": "Water",
+   "glyph": "♃♓",
+   "note": null,
+   "thothTitle": "Happiness",
+   "astro": "Pisces",
+   "astroKind": "decan",
+   "sign": "Pisces",
+   "decan": 2,
+   "ruler": "Jupiter",
+   "astroLine": "Jupiter in Pisces (2nd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c44-18f9786e2c-s.jpg",
+    "l": "art/c44-18f9786e2c-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "contentment",
+     "wishes",
+     "satisfaction"
+    ],
+    "up": "The cow and fox at rest before a row of cups under wisteria. The wish card: contentment, comfort and hopes coming true. Enjoy it.",
+    "rev": "Satisfaction that doesn't satisfy, or wanting more than you need. Look at what you already have."
+   }
+  },
+  {
+   "index": 45,
+   "id": "cups-10-ten",
+   "name": "Ten of Cups",
+   "arcana": "minor",
+   "numeral": "10",
+   "number": 10,
+   "suit": "Cups",
+   "rank": "Ten",
+   "element": "Water",
+   "glyph": "♂♓",
+   "note": null,
+   "thothTitle": "Satiety",
+   "astro": "Pisces",
+   "astroKind": "decan",
+   "sign": "Pisces",
+   "decan": 3,
+   "ruler": "Mars",
+   "astroLine": "Mars in Pisces (3rd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c45-1348191422-s.jpg",
+    "l": "art/c45-1348191422-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "family",
+     "harmony",
+     "home"
+    ],
+    "up": "A rainbow of cups over a cottage, little ones playing in the grass. Lasting happiness, family harmony and a home full of love.",
+    "rev": "Tension at home, or a picture of happiness that doesn't match the feeling. Real harmony comes from honesty, not perfection."
+   }
+  },
+  {
+   "index": 46,
+   "id": "cups-11-page",
+   "name": "Page of Cups",
+   "arcana": "minor",
+   "numeral": "P",
+   "number": null,
+   "suit": "Cups",
+   "rank": "Page",
+   "element": "Water",
+   "glyph": "🜄",
+   "note": null,
+   "astro": "Water",
+   "astroKind": "court",
+   "astroLine": "Water court (elemental pairings vary by tradition)",
+   "checked": null,
+   "art": {
+    "s": "art/c46-6a443f6f9b-s.jpg",
+    "l": "art/c46-6a443f6f9b-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "a tender message",
+     "creativity",
+     "a sweet surprise"
+    ],
+    "up": "A young fox finds a fish in a cup at the seashore. A sweet surprise, a creative idea or a tender message. Be open to whimsy and to feeling.",
+    "rev": "A creative block, or feelings that haven't grown up yet. Let yourself play again."
+   }
+  },
+  {
+   "index": 47,
+   "id": "cups-12-knight",
+   "name": "Knight of Cups",
+   "arcana": "minor",
+   "numeral": "Kn",
+   "number": null,
+   "suit": "Cups",
+   "rank": "Knight",
+   "element": "Water",
+   "glyph": "🜄",
+   "note": null,
+   "astro": "Water",
+   "astroKind": "court",
+   "astroLine": "Water court (elemental pairings vary by tradition)",
+   "checked": null,
+   "art": {
+    "s": "art/c47-3f22fc07b7-s.jpg",
+    "l": "art/c47-3f22fc07b7-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "romance",
+     "following your heart",
+     "an invitation"
+    ],
+    "up": "Crossing a stream with a cup held high. Romance, an invitation, following your heart with grace. Go where love leads.",
+    "rev": "Moodiness, unrealistic hopes, or charm without substance. Ground your dreams a little."
+   }
+  },
+  {
+   "index": 48,
+   "id": "cups-13-queen",
+   "name": "Queen of Cups",
+   "arcana": "minor",
+   "numeral": "Q",
+   "number": null,
+   "suit": "Cups",
+   "rank": "Queen",
+   "element": "Water",
+   "glyph": "🜄",
+   "note": null,
+   "astro": "Water",
+   "astroKind": "court",
+   "astroLine": "Water court (elemental pairings vary by tradition)",
+   "checked": null,
+   "art": {
+    "s": "art/c48-dec9d63a26-s.jpg",
+    "l": "art/c48-dec9d63a26-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "compassion",
+     "emotional depth",
+     "intuition"
+    ],
+    "up": "A fox on a shell throne at the water's edge, a lidded cup beside her. Compassion, emotional wisdom and deep intuition. Care for others, and for yourself.",
+    "rev": "Overwhelmed by feeling, or pouring out more than you have. Protect your tender heart."
+   }
+  },
+  {
+   "index": 49,
+   "id": "cups-14-king",
+   "name": "King of Cups",
+   "arcana": "minor",
+   "numeral": "K",
+   "number": null,
+   "suit": "Cups",
+   "rank": "King",
+   "element": "Water",
+   "glyph": "🜄",
+   "note": null,
+   "astro": "Water",
+   "astroKind": "court",
+   "astroLine": "Water court (elemental pairings vary by tradition)",
+   "checked": null,
+   "art": {
+    "s": "art/c49-94511db4d2-s.jpg",
+    "l": "art/c49-94511db4d2-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "emotional balance",
+     "calm",
+     "kind authority"
+    ],
+    "up": "A cow enthroned on the waves, calm above the moving sea. Emotional balance and kind steadiness. Feel everything, and still steer the ship.",
+    "rev": "Feelings bottled up or spilling over. Find calm by letting emotions move, rather than drowning in them or hiding them."
+   }
+  },
+  {
+   "index": 50,
+   "id": "swords-01-ace",
+   "name": "Ace of Swords",
+   "arcana": "minor",
+   "numeral": "A",
+   "number": 1,
+   "suit": "Swords",
+   "rank": "Ace",
+   "element": "Air",
+   "glyph": "🜁",
+   "note": null,
+   "astro": "Air",
+   "astroKind": "element",
+   "astroLine": "Root of the powers of Air",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c50-0dbcf286c3-s.jpg",
+    "l": "art/c50-0dbcf286c3-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "clarity",
+     "truth",
+     "a breakthrough"
+    ],
+    "up": "A crowned sword rising over the mountains. Clarity, a breakthrough, truth cutting through the fog. Say what you mean.",
+    "rev": "Confusion, or a truth used to wound. Think it through before you speak."
+   }
+  },
+  {
+   "index": 51,
+   "id": "swords-02-two",
+   "name": "Two of Swords",
+   "arcana": "minor",
+   "numeral": "2",
+   "number": 2,
+   "suit": "Swords",
+   "rank": "Two",
+   "element": "Air",
+   "glyph": "☽♎",
+   "note": null,
+   "thothTitle": "Peace",
+   "astro": "Libra",
+   "astroKind": "decan",
+   "sign": "Libra",
+   "decan": 1,
+   "ruler": "Moon",
+   "astroLine": "Moon in Libra (1st decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c51-53e3069e32-s.jpg",
+    "l": "art/c51-53e3069e32-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "stalemate",
+     "a hard choice",
+     "avoidance"
+    ],
+    "up": "A blindfolded fox on a stone bench, two swords crossed, the cow standing close. A stalemate, a choice put off. Take off the blindfold when you're ready to see.",
+    "rev": "The truth coming out, or indecision starting to hurt. Choose; not choosing is a choice too."
+   }
+  },
+  {
+   "index": 52,
+   "id": "swords-03-three",
+   "name": "Three of Swords",
+   "arcana": "minor",
+   "numeral": "3",
+   "number": 3,
+   "suit": "Swords",
+   "rank": "Three",
+   "element": "Air",
+   "glyph": "♄♎",
+   "note": null,
+   "thothTitle": "Sorrow",
+   "astro": "Libra",
+   "astroKind": "decan",
+   "sign": "Libra",
+   "decan": 2,
+   "ruler": "Saturn",
+   "astroLine": "Saturn in Libra (2nd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c52-54e49a5334-s.jpg",
+    "l": "art/c52-54e49a5334-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "heartbreak",
+     "grief",
+     "honesty"
+    ],
+    "up": "Three swords through a red heart in the rain, the cow and fox leaning together. Heartache. It hurts and it's real: let the rain fall, and don't weather it alone.",
+    "rev": "Healing from heartbreak, letting the pain go. The storm is passing."
+   }
+  },
+  {
+   "index": 53,
+   "id": "swords-04-four",
+   "name": "Four of Swords",
+   "arcana": "minor",
+   "numeral": "4",
+   "number": 4,
+   "suit": "Swords",
+   "rank": "Four",
+   "element": "Air",
+   "glyph": "♃♎",
+   "note": null,
+   "thothTitle": "Truce",
+   "astro": "Libra",
+   "astroKind": "decan",
+   "sign": "Libra",
+   "decan": 3,
+   "ruler": "Jupiter",
+   "astroLine": "Jupiter in Libra (3rd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c53-4328046aba-s.jpg",
+    "l": "art/c53-4328046aba-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "rest",
+     "recovery",
+     "quiet"
+    ],
+    "up": "A fox resting beneath a stained-glass window while the cow keeps watch. Rest and recovery. Retreat for a while; you'll come back stronger.",
+    "rev": "Restlessness, or coming back too soon. Finish healing before you rejoin the fight."
+   }
+  },
+  {
+   "index": 54,
+   "id": "swords-05-five",
+   "name": "Five of Swords",
+   "arcana": "minor",
+   "numeral": "5",
+   "number": 5,
+   "suit": "Swords",
+   "rank": "Five",
+   "element": "Air",
+   "glyph": "♀♒",
+   "note": null,
+   "thothTitle": "Defeat",
+   "astro": "Aquarius",
+   "astroKind": "decan",
+   "sign": "Aquarius",
+   "decan": 1,
+   "ruler": "Venus",
+   "astroLine": "Venus in Aquarius (1st decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c54-3868370199-s.jpg",
+    "l": "art/c54-3868370199-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "conflict",
+     "a hollow win",
+     "walking away"
+    ],
+    "up": "Swords scattered on a windy shore, two figures walking apart. A conflict where no one really wins. Ask whether being right is worth the cost.",
+    "rev": "Making peace, letting go of a grudge. Pick up the pieces together."
+   }
+  },
+  {
+   "index": 55,
+   "id": "swords-06-six",
+   "name": "Six of Swords",
+   "arcana": "minor",
+   "numeral": "6",
+   "number": 6,
+   "suit": "Swords",
+   "rank": "Six",
+   "element": "Air",
+   "glyph": "☿♒",
+   "note": null,
+   "thothTitle": "Science",
+   "astro": "Aquarius",
+   "astroKind": "decan",
+   "sign": "Aquarius",
+   "decan": 2,
+   "ruler": "Mercury",
+   "astroLine": "Mercury in Aquarius (2nd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c55-7e90f425fd-s.jpg",
+    "l": "art/c55-7e90f425fd-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "transition",
+     "moving on",
+     "calmer waters"
+    ],
+    "up": "The cow and fox in a boat, crossing toward calmer water. Moving on: leaving turbulence behind for something gentler.",
+    "rev": "Resisting a needed change, or unfinished business pulling you back. You can't cross while holding on to the shore."
+   }
+  },
+  {
+   "index": 56,
+   "id": "swords-07-seven",
+   "name": "Seven of Swords",
+   "arcana": "minor",
+   "numeral": "7",
+   "number": 7,
+   "suit": "Swords",
+   "rank": "Seven",
+   "element": "Air",
+   "glyph": "☽♒",
+   "note": null,
+   "thothTitle": "Futility",
+   "astro": "Aquarius",
+   "astroKind": "decan",
+   "sign": "Aquarius",
+   "decan": 3,
+   "ruler": "Moon",
+   "astroLine": "Moon in Aquarius (3rd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c56-412709c5ca-s.jpg",
+    "l": "art/c56-412709c5ca-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "strategy",
+     "cleverness",
+     "going it alone"
+    ],
+    "up": "Slipping away from camp with swords in hand. Strategy, wit and acting on your own. Just make sure clever doesn't become dishonest.",
+    "rev": "Coming clean, or a plan unravelling. Honesty is lighter to carry."
+   }
+  },
+  {
+   "index": 57,
+   "id": "swords-08-eight",
+   "name": "Eight of Swords",
+   "arcana": "minor",
+   "numeral": "8",
+   "number": 8,
+   "suit": "Swords",
+   "rank": "Eight",
+   "element": "Air",
+   "glyph": "♃♊",
+   "note": null,
+   "thothTitle": "Interference",
+   "astro": "Gemini",
+   "astroKind": "decan",
+   "sign": "Gemini",
+   "decan": 1,
+   "ruler": "Jupiter",
+   "astroLine": "Jupiter in Gemini (1st decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c57-7e883eef04-s.jpg",
+    "l": "art/c57-7e883eef04-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "feeling trapped",
+     "self-limiting beliefs",
+     "a way out"
+    ],
+    "up": "A blindfolded, bound fox among swords, the cow standing nearby. Feeling trapped, yet the swords aren't a cage and the path is open. Many limits are only beliefs.",
+    "rev": "Breaking free and seeing your way out. Take off the blindfold."
+   }
+  },
+  {
+   "index": 58,
+   "id": "swords-09-nine",
+   "name": "Nine of Swords",
+   "arcana": "minor",
+   "numeral": "9",
+   "number": 9,
+   "suit": "Swords",
+   "rank": "Nine",
+   "element": "Air",
+   "glyph": "♂♊",
+   "note": null,
+   "thothTitle": "Cruelty",
+   "astro": "Gemini",
+   "astroKind": "decan",
+   "sign": "Gemini",
+   "decan": 2,
+   "ruler": "Mars",
+   "astroLine": "Mars in Gemini (2nd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c58-6f72672d79-s.jpg",
+    "l": "art/c58-6f72672d79-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "anxiety",
+     "sleepless worry",
+     "fear"
+    ],
+    "up": "A fox awake on a bed at night, nine swords on the wall, the cow leaning close. Worry and sleepless hours. Fears are loudest at three in the morning; you don't have to face them alone.",
+    "rev": "Worry easing, or reaching out for help. Morning comes."
+   }
+  },
+  {
+   "index": 59,
+   "id": "swords-10-ten",
+   "name": "Ten of Swords",
+   "arcana": "minor",
+   "numeral": "10",
+   "number": 10,
+   "suit": "Swords",
+   "rank": "Ten",
+   "element": "Air",
+   "glyph": "☉♊",
+   "note": null,
+   "thothTitle": "Ruin",
+   "astro": "Gemini",
+   "astroKind": "decan",
+   "sign": "Gemini",
+   "decan": 3,
+   "ruler": "Sun",
+   "astroLine": "Sun in Gemini (3rd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c59-2ffe468b5f-s.jpg",
+    "l": "art/c59-2ffe468b5f-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "rock bottom",
+     "an ending",
+     "dawn after"
+    ],
+    "up": "Ten swords laid in red cloth under a dark sky, a sunrise on the horizon, the cow and fox watching from the hill. A painful ending; the worst is over. From here, the only way is up.",
+    "rev": "Recovery: getting up again and refusing to stay down."
+   }
+  },
+  {
+   "index": 60,
+   "id": "swords-11-page",
+   "name": "Page of Swords",
+   "arcana": "minor",
+   "numeral": "P",
+   "number": null,
+   "suit": "Swords",
+   "rank": "Page",
+   "element": "Air",
+   "glyph": "🜁",
+   "note": null,
+   "astro": "Air",
+   "astroKind": "court",
+   "astroLine": "Air court (elemental pairings vary by tradition)",
+   "checked": null,
+   "art": {
+    "s": "art/c60-52736cb8d0-s.jpg",
+    "l": "art/c60-52736cb8d0-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "curiosity",
+     "new ideas",
+     "alertness"
+    ],
+    "up": "A young fox on a windy hill, a sword with a ribbon above. Curiosity, sharp new ideas and eager questions. Stay alert and keep learning.",
+    "rev": "All talk and no action, or careless words. Think before you speak."
+   }
+  },
+  {
+   "index": 61,
+   "id": "swords-12-knight",
+   "name": "Knight of Swords",
+   "arcana": "minor",
+   "numeral": "Kn",
+   "number": null,
+   "suit": "Swords",
+   "rank": "Knight",
+   "element": "Air",
+   "glyph": "🜁",
+   "note": null,
+   "astro": "Air",
+   "astroKind": "court",
+   "astroLine": "Air court (elemental pairings vary by tradition)",
+   "checked": null,
+   "art": {
+    "s": "art/c61-fb1cdf48fb-s.jpg",
+    "l": "art/c61-fb1cdf48fb-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "drive",
+     "speed",
+     "ambition"
+    ],
+    "up": "Racing across the hills, a sword flying ahead with a red pennant. Quick thinking and bold ambition charging toward a goal. Move fast, but keep your head.",
+    "rev": "Rushing, recklessness, words that cut. Slow the gallop."
+   }
+  },
+  {
+   "index": 62,
+   "id": "swords-13-queen",
+   "name": "Queen of Swords",
+   "arcana": "minor",
+   "numeral": "Q",
+   "number": null,
+   "suit": "Swords",
+   "rank": "Queen",
+   "element": "Air",
+   "glyph": "🜁",
+   "note": null,
+   "astro": "Air",
+   "astroKind": "court",
+   "astroLine": "Air court (elemental pairings vary by tradition)",
+   "checked": null,
+   "art": {
+    "s": "art/c62-e341e16b6e-s.jpg",
+    "l": "art/c62-e341e16b6e-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "clear wisdom",
+     "independence",
+     "honesty"
+    ],
+    "up": "A fox on a stone throne under a blue mantle, sword upright. Clear thinking, honest words and an independence earned through experience.",
+    "rev": "Coldness, or bitterness from old wounds. Let your truth be kind."
+   }
+  },
+  {
+   "index": 63,
+   "id": "swords-14-king",
+   "name": "King of Swords",
+   "arcana": "minor",
+   "numeral": "K",
+   "number": null,
+   "suit": "Swords",
+   "rank": "King",
+   "element": "Air",
+   "glyph": "🜁",
+   "note": null,
+   "astro": "Air",
+   "astroKind": "court",
+   "astroLine": "Air court (elemental pairings vary by tradition)",
+   "checked": null,
+   "art": {
+    "s": "art/c63-1b189297f7-s.jpg",
+    "l": "art/c63-1b189297f7-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "intellect",
+     "authority",
+     "fair judgment"
+    ],
+    "up": "A cow beside a carved throne, a sword planted at its side. Clear judgment, authority and fairness. Decide with your head and your conscience.",
+    "rev": "Intellect used to manipulate, or thinking gone rigid. Wisdom includes mercy."
+   }
+  },
+  {
+   "index": 64,
+   "id": "pentacles-01-ace",
+   "name": "Ace of Pentacles",
+   "arcana": "minor",
+   "numeral": "A",
+   "number": 1,
+   "suit": "Pentacles",
+   "rank": "Ace",
+   "element": "Earth",
+   "glyph": "🜃",
+   "note": null,
+   "astro": "Earth",
+   "astroKind": "element",
+   "astroLine": "Root of the powers of Earth",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c64-21e264c633-s.jpg",
+    "l": "art/c64-21e264c633-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "opportunity",
+     "prosperity",
+     "a seed"
+    ],
+    "up": "A golden coin floating above a rose arch on a garden path. A new opportunity in work, money or health: a seed for something lasting. Plant it.",
+    "rev": "A missed opportunity, or a plan with no ground under it. Wait for good soil."
+   }
+  },
+  {
+   "index": 65,
+   "id": "pentacles-02-two",
+   "name": "Two of Pentacles",
+   "arcana": "minor",
+   "numeral": "2",
+   "number": 2,
+   "suit": "Pentacles",
+   "rank": "Two",
+   "element": "Earth",
+   "glyph": "♃♑",
+   "note": null,
+   "thothTitle": "Change",
+   "astro": "Capricorn",
+   "astroKind": "decan",
+   "sign": "Capricorn",
+   "decan": 1,
+   "ruler": "Jupiter",
+   "astroLine": "Jupiter in Capricorn (1st decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c65-9d141fc14b-s.jpg",
+    "l": "art/c65-9d141fc14b-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "balance",
+     "juggling",
+     "adaptability"
+    ],
+    "up": "Two coins in an infinity ribbon, ships on the waves behind. Juggling priorities with grace. Stay flexible and keep your rhythm.",
+    "rev": "Overwhelmed and dropping things. Set something down."
+   }
+  },
+  {
+   "index": 66,
+   "id": "pentacles-03-three",
+   "name": "Three of Pentacles",
+   "arcana": "minor",
+   "numeral": "3",
+   "number": 3,
+   "suit": "Pentacles",
+   "rank": "Three",
+   "element": "Earth",
+   "glyph": "♂♑",
+   "note": null,
+   "thothTitle": "Works",
+   "astro": "Capricorn",
+   "astroKind": "decan",
+   "sign": "Capricorn",
+   "decan": 2,
+   "ruler": "Mars",
+   "astroLine": "Mars in Capricorn (2nd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c66-1feee3b35a-s.jpg",
+    "l": "art/c66-1feee3b35a-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "teamwork",
+     "craft",
+     "building"
+    ],
+    "up": "The cow, the fox and a little cat around the plan for an arch, three coins set in the stone above. Teamwork, skill and building something that lasts. Good work is shared work.",
+    "rev": "Poor teamwork, or work that goes unrecognized. Get back on the same page."
+   }
+  },
+  {
+   "index": 67,
+   "id": "pentacles-04-four",
+   "name": "Four of Pentacles",
+   "arcana": "minor",
+   "numeral": "4",
+   "number": 4,
+   "suit": "Pentacles",
+   "rank": "Four",
+   "element": "Earth",
+   "glyph": "☉♑",
+   "note": null,
+   "thothTitle": "Power",
+   "astro": "Capricorn",
+   "astroKind": "decan",
+   "sign": "Capricorn",
+   "decan": 3,
+   "ruler": "Sun",
+   "astroLine": "Sun in Capricorn (3rd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c67-7fa2f18fc5-s.jpg",
+    "l": "art/c67-7fa2f18fc5-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "security",
+     "holding on",
+     "control"
+    ],
+    "up": "A fox holding a coin close, more at her feet. Security and saving, or holding on too tightly. Keep what matters without closing your paws around everything.",
+    "rev": "Letting go of control: generosity, or overspending. Find the middle."
+   }
+  },
+  {
+   "index": 68,
+   "id": "pentacles-05-five",
+   "name": "Five of Pentacles",
+   "arcana": "minor",
+   "numeral": "5",
+   "number": 5,
+   "suit": "Pentacles",
+   "rank": "Five",
+   "element": "Earth",
+   "glyph": "☿♉",
+   "note": null,
+   "thothTitle": "Worry",
+   "astro": "Taurus",
+   "astroKind": "decan",
+   "sign": "Taurus",
+   "decan": 1,
+   "ruler": "Mercury",
+   "astroLine": "Mercury in Taurus (1st decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c68-6a83c71bc8-s.jpg",
+    "l": "art/c68-6a83c71bc8-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "hardship",
+     "feeling left out",
+     "help nearby"
+    ],
+    "up": "The cow and fox walking through snow past a lit church window. Hard times, feeling left out in the cold. Help is closer than it seems; turn toward the light.",
+    "rev": "Recovering from hardship, accepting help. Come in from the cold."
+   }
+  },
+  {
+   "index": 69,
+   "id": "pentacles-06-six",
+   "name": "Six of Pentacles",
+   "arcana": "minor",
+   "numeral": "6",
+   "number": 6,
+   "suit": "Pentacles",
+   "rank": "Six",
+   "element": "Earth",
+   "glyph": "☽♉",
+   "note": null,
+   "thothTitle": "Success",
+   "astro": "Taurus",
+   "astroKind": "decan",
+   "sign": "Taurus",
+   "decan": 2,
+   "ruler": "Moon",
+   "astroLine": "Moon in Taurus (2nd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c69-602c5c09f3-s.jpg",
+    "l": "art/c69-602c5c09f3-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "generosity",
+     "giving and receiving",
+     "fairness"
+    ],
+    "up": "Coins falling, scales on the table and a basket shared. Giving and receiving in balance. Share what you have, and accept help gracefully.",
+    "rev": "Strings attached, or giving until you're empty. Make it fair both ways."
+   }
+  },
+  {
+   "index": 70,
+   "id": "pentacles-07-seven",
+   "name": "Seven of Pentacles",
+   "arcana": "minor",
+   "numeral": "7",
+   "number": 7,
+   "suit": "Pentacles",
+   "rank": "Seven",
+   "element": "Earth",
+   "glyph": "♄♉",
+   "note": null,
+   "thothTitle": "Failure",
+   "astro": "Taurus",
+   "astroKind": "decan",
+   "sign": "Taurus",
+   "decan": 3,
+   "ruler": "Saturn",
+   "astroLine": "Saturn in Taurus (3rd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c70-ea1064d62e-s.jpg",
+    "l": "art/c70-ea1064d62e-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "patience",
+     "long-term growth",
+     "taking stock"
+    ],
+    "up": "Coins grown on a vine, the cow and fox pausing beside the garden. Patience and the long view. Your effort is growing: check in, adjust, keep tending.",
+    "rev": "Impatience, or effort that seems to give nothing back. Ask whether it's the plant or just the season."
+   }
+  },
+  {
+   "index": 71,
+   "id": "pentacles-08-eight",
+   "name": "Eight of Pentacles",
+   "arcana": "minor",
+   "numeral": "8",
+   "number": 8,
+   "suit": "Pentacles",
+   "rank": "Eight",
+   "element": "Earth",
+   "glyph": "☉♍",
+   "note": null,
+   "thothTitle": "Prudence",
+   "astro": "Virgo",
+   "astroKind": "decan",
+   "sign": "Virgo",
+   "decan": 1,
+   "ruler": "Sun",
+   "astroLine": "Sun in Virgo (1st decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c71-ac861f39a9-s.jpg",
+    "l": "art/c71-ac861f39a9-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "diligence",
+     "craft",
+     "mastery"
+    ],
+    "up": "A fox at a workbench, coins stacked up the post. Practice, skill and dedication. Get good at something one coin at a time.",
+    "rev": "Perfectionism, or work that has lost its heart. Remember why you started."
+   }
+  },
+  {
+   "index": 72,
+   "id": "pentacles-09-nine",
+   "name": "Nine of Pentacles",
+   "arcana": "minor",
+   "numeral": "9",
+   "number": 9,
+   "suit": "Pentacles",
+   "rank": "Nine",
+   "element": "Earth",
+   "glyph": "♀♍",
+   "note": null,
+   "thothTitle": "Gain",
+   "astro": "Virgo",
+   "astroKind": "decan",
+   "sign": "Virgo",
+   "decan": 2,
+   "ruler": "Venus",
+   "astroLine": "Venus in Virgo (2nd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c72-cd072f6743-s.jpg",
+    "l": "art/c72-cd072f6743-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "self-sufficiency",
+     "comfort",
+     "enjoyment"
+    ],
+    "up": "A falcon, a vineyard, coins growing on the vines and a fox at ease. Independence, comfort and enjoying what you've built. You earned this.",
+    "rev": "Overworking, or comfort that feels lonely. Share your garden."
+   }
+  },
+  {
+   "index": 73,
+   "id": "pentacles-10-ten",
+   "name": "Ten of Pentacles",
+   "arcana": "minor",
+   "numeral": "10",
+   "number": 10,
+   "suit": "Pentacles",
+   "rank": "Ten",
+   "element": "Earth",
+   "glyph": "☿♍",
+   "note": null,
+   "thothTitle": "Wealth",
+   "astro": "Virgo",
+   "astroKind": "decan",
+   "sign": "Virgo",
+   "decan": 3,
+   "ruler": "Mercury",
+   "astroLine": "Mercury in Virgo (3rd decan)",
+   "checked": "https://en.wikipedia.org/wiki/Thoth_Tarot",
+   "art": {
+    "s": "art/c73-7dd2d55672-s.jpg",
+    "l": "art/c73-7dd2d55672-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "legacy",
+     "family",
+     "lasting wealth"
+    ],
+    "up": "An archway of coins over a home, little ones playing at the feet of the cow and fox. Legacy, family and lasting abundance. What you build now can hold others for years.",
+    "rev": "Family friction over money, or short-term thinking. Think about what you're handing down."
+   }
+  },
+  {
+   "index": 74,
+   "id": "pentacles-11-page",
+   "name": "Page of Pentacles",
+   "arcana": "minor",
+   "numeral": "P",
+   "number": null,
+   "suit": "Pentacles",
+   "rank": "Page",
+   "element": "Earth",
+   "glyph": "🜃",
+   "note": null,
+   "astro": "Earth",
+   "astroKind": "court",
+   "astroLine": "Earth court (elemental pairings vary by tradition)",
+   "checked": null,
+   "art": {
+    "s": "art/c74-01bc6003ff-s.jpg",
+    "l": "art/c74-01bc6003ff-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "study",
+     "ambition",
+     "a practical start"
+    ],
+    "up": "A young fox gazing at a coin beside a ploughed field. A student's mind, practical ambition, the first step toward a goal. Learn the craft.",
+    "rev": "Procrastination, or daydreaming without doing. Plant the seed."
+   }
+  },
+  {
+   "index": 75,
+   "id": "pentacles-12-knight",
+   "name": "Knight of Pentacles",
+   "arcana": "minor",
+   "numeral": "Kn",
+   "number": null,
+   "suit": "Pentacles",
+   "rank": "Knight",
+   "element": "Earth",
+   "glyph": "🜃",
+   "note": null,
+   "astro": "Earth",
+   "astroKind": "court",
+   "astroLine": "Earth court (elemental pairings vary by tradition)",
+   "checked": null,
+   "art": {
+    "s": "art/c75-d145e0515c-s.jpg",
+    "l": "art/c75-d145e0515c-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "reliability",
+     "routine",
+     "steady progress"
+    ],
+    "up": "A cow in a green caparison, the fox at her side, a ploughed field ahead. Steady, patient progress. Slow and sure wins.",
+    "rev": "Stuck in a rut, or bored with the routine. Change the route, keep the destination."
+   }
+  },
+  {
+   "index": 76,
+   "id": "pentacles-13-queen",
+   "name": "Queen of Pentacles",
+   "arcana": "minor",
+   "numeral": "Q",
+   "number": null,
+   "suit": "Pentacles",
+   "rank": "Queen",
+   "element": "Earth",
+   "glyph": "🜃",
+   "note": null,
+   "astro": "Earth",
+   "astroKind": "court",
+   "astroLine": "Earth court (elemental pairings vary by tradition)",
+   "checked": null,
+   "art": {
+    "s": "art/c76-cb0df2d1cf-s.jpg",
+    "l": "art/c76-cb0df2d1cf-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "nurturing",
+     "practicality",
+     "home"
+    ],
+    "up": "A fox on a throne in a rose garden with a coin beside her. Nurturing, practical care and a warm home. Look after your body and your hearth.",
+    "rev": "Caring for everyone but yourself, or worrying over money. Tend to you too."
+   }
+  },
+  {
+   "index": 77,
+   "id": "pentacles-14-king",
+   "name": "King of Pentacles",
+   "arcana": "minor",
+   "numeral": "K",
+   "number": null,
+   "suit": "Pentacles",
+   "rank": "King",
+   "element": "Earth",
+   "glyph": "🜃",
+   "note": null,
+   "astro": "Earth",
+   "astroKind": "court",
+   "astroLine": "Earth court (elemental pairings vary by tradition)",
+   "checked": null,
+   "art": {
+    "s": "art/c77-645e738991-s.jpg",
+    "l": "art/c77-645e738991-l.jpg"
+   },
+   "meaning": {
+    "keys": [
+     "abundance",
+     "stability",
+     "generosity"
+    ],
+    "up": "A cow beside a throne with a great coin, a vineyard and castle behind. Security, abundance and a generous provider. Build wealth that serves people.",
+    "rev": "Greed, stubbornness, or carelessness with money. Wealth is for living."
+   }
+  }
+ ],
+ "spreads": [
+  {
+   "id": "one",
+   "name": "One card",
+   "positions": [
+    "The card"
+   ],
+   "layout": [
+    [
+     50,
+     11,
+     24
+    ]
+   ],
+   "labels": true
+  },
+  {
+   "id": "three",
+   "name": "Past, present, future",
+   "positions": [
+    "Past",
+    "Present",
+    "Future"
+   ],
+   "layout": [
+    [
+     25,
+     17,
+     19.53125
+    ],
+    [
+     50,
+     17,
+     19.53125
+    ],
+    [
+     75,
+     17,
+     19.53125
+    ]
+   ],
+   "labels": true
+  },
+  {
+   "id": "us",
+   "name": "Two of us",
+   "positions": [
+    "You",
+    "Them",
+    "Between you"
+   ],
+   "layout": [
+    [
+     25,
+     17,
+     19.53125
+    ],
+    [
+     50,
+     17,
+     19.53125
+    ],
+    [
+     75,
+     17,
+     19.53125
+    ]
+   ],
+   "labels": true
+  },
+  {
+   "id": "choice",
+   "name": "Situation, action, outcome",
+   "positions": [
+    "Situation",
+    "Action",
+    "Outcome"
+   ],
+   "layout": [
+    [
+     25,
+     17,
+     19.53125
+    ],
+    [
+     50,
+     17,
+     19.53125
+    ],
+    [
+     75,
+     17,
+     19.53125
+    ]
+   ],
+   "labels": true
+  },
+  {
+   "id": "deeper",
+   "name": "Two of us, deeper",
+   "positions": [
+    "You",
+    "Between you",
+    "Them",
+    "What you need",
+    "What you're growing",
+    "What they need"
+   ],
+   "layout": [
+    [
+     28,
+     10.5,
+     12.369792
+    ],
+    [
+     50,
+     10.5,
+     12.369792
+    ],
+    [
+     72,
+     10.5,
+     12.369792
+    ],
+    [
+     28,
+     42.5,
+     12.369792
+    ],
+    [
+     50,
+     42.5,
+     12.369792
+    ],
+    [
+     72,
+     42.5,
+     12.369792
+    ]
+   ],
+   "labels": false
+  },
+  {
+   "id": "celtic",
+   "name": "Celtic Cross",
+   "positions": [
+    "Present",
+    "Challenge",
+    "Foundation",
+    "Recent past",
+    "Above",
+    "Near future",
+    "Self",
+    "Surroundings",
+    "Hopes and fears",
+    "Outcome"
+   ],
+   "layout": [
+    [
+     38,
+     31.5625,
+     7.5
+    ],
+    [
+     38,
+     31.5625,
+     7.5,
+     90
+    ],
+    [
+     38,
+     52.4375,
+     7.5
+    ],
+    [
+     27.1,
+     31.5625,
+     7.5
+    ],
+    [
+     38,
+     10.6875,
+     7.5
+    ],
+    [
+     48.9,
+     31.5625,
+     7.5
+    ],
+    [
+     73,
+     59.125,
+     7.5
+    ],
+    [
+     73,
+     40.75,
+     7.5
+    ],
+    [
+     73,
+     22.375,
+     7.5
+    ],
+    [
+     73,
+     4.0,
+     7.5
+    ]
+   ],
+   "labels": false
+  }
+ ],
+ "showMeanings": true
+}

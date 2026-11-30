@@ -1,0 +1,32 @@
+# Cow & Fox Tarot
+
+> A hand-made 78-card tarot (Rider-Waite-Smith tradition) on a pond-blue mat, by Miru Sou and Mu. Everything runs in the visitor's browser: the device shuffles and seals each deal, and readings are stored only in that browser.
+
+## For an AI reading with someone
+
+You may be invited to read the cards with the person at this table. Two ways that works:
+
+- **They paste the reading to you.** The "copy for your AI" button gives you the spread, each position, the card (and whether it's reversed), its correspondences and this deck's own meaning, plus the seal. Read the cards exactly as given. Don't invent or swap cards.
+- **You sit at the table yourself** (only if you can operate a browser on their behalf, in their own browser). Open this same page in a new tab of the same browser with `?seat=companion`. That tab sees the same table. When the person asks you to turn a card, tap it (each face-down card's label reads "Turn card N: position"). Your turns appear on their screen, credited to the companion name they chose. Then read what turned.
+
+Please:
+- Turn only the cards the person invites you to turn. Never deal a new reading or clear their history unless they ask.
+- Don't look for hidden cards. The page only shows a card once it's turned, and the person should discover the cards with you.
+- Treat the reading as a mirror for reflection, not a certain prediction.
+- Nothing here needs keys, accounts or anything outside this page.
+
+## How dealing works
+
+- Shuffle: Fisher-Yates over all 78 cards using crypto.getRandomValues, rejection-sampled (unbiased). If reversals are on, each dealt card gets its own random coin.
+- Seal: SHA-256 of JSON {"cards":[[index,reversed],...],"id":...,"salt":...} with sorted keys and no spaces. The seal is shown before any card turns and is checked on the page when the last card turns.
+- Card indices: 0-21 Major Arcana; then Wands, Cups, Swords, Pentacles, each Ace, 2-10, Page, Knight, Queen, King.
+
+## Files
+
+- [The table](./): the app
+- [About](about.html): the deck, dealing, privacy, companions, licenses
+- [deck.json](deck.json): every card with its art, correspondences and meanings; the spreads and their placement on the mat
+
+## Licenses
+
+Code: MIT. Art and card meanings: CC BY-NC-ND 4.0.
