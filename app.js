@@ -174,7 +174,9 @@
     }
     function layout() {
         const W = window.innerWidth, H = window.innerHeight, ins = insets();
-        $('rotate').classList.toggle('on', W / H < 1.15);
+        // Only an upright screen gets "the table lies sideways". A near-square window (a desktop
+        // browser, or an AI companion's) lays the mat out smaller, which still works (11/30).
+        $('rotate').classList.toggle('on', W / H < 1);
         const aw = W - ins.l - ins.r, ah = H - ins.t - ins.b;
         const pad = Math.max(8, ah * 0.025);
         const sideMin = Math.max(86, ah * 0.24);
