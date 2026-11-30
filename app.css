@@ -241,3 +241,5 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
 .tool.off svg { opacity: .55; }
 .tool.off svg .off { display: inline; }
 .tool.off svg .on { display: none; }
+#soundbar { position: absolute; left: var(--lx); width: var(--side); top: calc(var(--my) + var(--mh)); transform: translateY(-100%);
+            display: flex; justify-content: center; gap: calc(12px * var(--u)); padding-bottom: calc(10px * var(--u)); }

@@ -313,7 +313,8 @@
     // Card sounds and music are separate choices, both off until chosen, remembered per browser.
     // Browsers allow sound only after a tap or a key, so nothing ever plays by itself.
     const Sound = (() => {
-        const LEVEL = { fx: 0.8, music: 0.45 };
+        // the Booth's mix (booth/dispatch-2026-11-30-tarot-sounds.md Return): linear gain per sound
+        const LEVEL = { riffle: 0.18, slide: 0.14, flip: 0.20, seal: 0.10, music: 0.50 };
         let ctx = null, fxGain = null, musicGain = null, musicNode = null, musicStarting = false;
         const buffers = {};
         const has = () => !!(D && D.sounds && Object.keys(D.sounds).length);
@@ -323,7 +324,7 @@
                 const AC = window.AudioContext || window.webkitAudioContext;
                 if (!AC) return null;
                 ctx = new AC();
-                fxGain = ctx.createGain(); fxGain.gain.value = LEVEL.fx; fxGain.connect(ctx.destination);
+                fxGain = ctx.createGain(); fxGain.gain.value = 1; fxGain.connect(ctx.destination);
                 musicGain = ctx.createGain(); musicGain.gain.value = 0; musicGain.connect(ctx.destination);
             }
             if (ctx.state === 'suspended' && !document.hidden) ctx.resume().catch(() => {});
@@ -341,16 +342,35 @@
             if (!ctx || !has()) return;
             for (const k of ['riffle', 'slide', 'flip', 'seal']) (D.sounds[k] || []).forEach((src) => load(src).catch(() => {}));
         }
-        // a card sound, `delay` ms from now; a variation picked at random (Math.random is fine: it's not the deal)
-        async function play(kind, delay) {
+        // Which take. With a seed [reading id, step], every screen in a room picks the same one: the
+        // reading sets a starting take and each step moves one on, so neighbouring cards never sound
+        // alike. Without one, any take but the last one played (the Booth's no-immediate-repeat advice;
+        // Math.random is fine here, it's not the deal).
+        const last = {};
+        function pick(kind, list, seed) {
+            let i;
+            if (seed) {
+                let h = 0x811c9dc5;   // FNV-1a of the reading's id
+                for (let k = 0; k < seed[0].length; k++) { h ^= seed[0].charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; }
+                i = (h + seed[1]) % list.length;
+            } else {
+                i = Math.floor(Math.random() * list.length);
+                if (list.length > 1 && i === last[kind]) i = (i + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
+            }
+            last[kind] = i;
+            return list[i];
+        }
+        // a card sound, `delay` ms from now, at the Booth's level for that sound
+        async function play(kind, delay, seed) {
             if (!prefs.soundFx || !has() || !ctx || ctx.state !== 'running') return;
             const list = D.sounds[kind];
             if (!list || !list.length) return;
             const at = ctx.currentTime + Math.max(0, (delay || 0) / 1000);
             try {
-                const buf = await load(list[Math.floor(Math.random() * list.length)]);
-                const n = ctx.createBufferSource();
-                n.buffer = buf; n.connect(fxGain);
+                const buf = await load(pick(kind, list, seed));
+                const n = ctx.createBufferSource(), g = ctx.createGain();
+                g.gain.value = LEVEL[kind] != null ? LEVEL[kind] : 0.15;
+                n.buffer = buf; n.connect(g); g.connect(fxGain);
                 n.start(Math.max(at, ctx.currentTime));
             } catch (e) { /* a missing sound never stops the table */ }
         }
@@ -419,15 +439,28 @@
         music: '<svg viewBox="0 0 16 16"><path d="M6 12.2V3.6l7-1.6v8.4"/><circle cx="4.4" cy="12.2" r="1.7"/><circle cx="11.4" cy="10.4" r="1.7"/><path class="off" d="M2 2l12 12"/></svg>',
     };
     const TOOL_LABEL = { history: 'Past readings', fresh: 'New reading', about: 'About this deck' };
-    // sound toggles say what they are and whether they're on
-    const toolLabel = (k) => k === 'fx' ? (prefs.soundFx ? 'Card sounds on; tap to turn off' : 'Card sounds off; tap to turn on')
-        : k === 'music' ? (prefs.soundMusic ? 'Music on; tap to turn off' : 'Music off; tap to turn on') : TOOL_LABEL[k];
-    const withSound = (list) => list.concat(Sound.has() ? (Sound.hasMusic() ? ['fx', 'music'] : ['fx']) : []);
-    const tools = (list) => '<div class="tools">' + withSound(list).map((k) => {
-        const on = k === 'fx' ? prefs.soundFx : k === 'music' ? prefs.soundMusic : null;
-        return `<button type="button" class="tool${on === false ? ' off' : ''}" data-tool="${k}" aria-label="${toolLabel(k)}" title="${toolLabel(k)}"` +
-               `${on === null ? '' : ` aria-pressed="${on}"`}>${ICON[k]}<span class="t">${toolLabel(k)}</span></button>`;
-    }).join('') + '</div>';
+    const tools = (list) => '<div class="tools">' + list.map((k) =>
+        `<button type="button" class="tool" data-tool="${k}" aria-label="${TOOL_LABEL[k]}" title="${TOOL_LABEL[k]}">${ICON[k]}<span class="t">${TOOL_LABEL[k]}</span></button>`
+    ).join('') + '</div>';
+    // The two sound toggles sit in the left margin's bottom corner (empty in every mode), level with
+    // the right margin's tools, so sound never crowds the spreads or a Celtic Cross list. Only when
+    // the deck has sounds; both start off.
+    function soundTool(k) {
+        const on = k === 'fx' ? !!prefs.soundFx : !!prefs.soundMusic;
+        const name = k === 'fx' ? 'Card sounds' : 'Music';
+        return `<button type="button" class="tool${on ? '' : ' off'}" data-tool="${k}" aria-pressed="${on}" aria-label="${name}" ` +
+               `title="${name}: ${on ? 'on' : 'off'}">${ICON[k]}<span class="t">${name}</span></button>`;
+    }
+    function renderSoundbar() {
+        if (!Sound.has()) return;
+        let bar = $('soundbar');
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'soundbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Sound');
+            $('table').appendChild(bar);
+        }
+        bar.innerHTML = soundTool('fx') + (Sound.hasMusic() ? soundTool('music') : '');
+    }
 
     function renderSide() {
         const side = $('side');
@@ -553,7 +586,7 @@
             });
             void mat.offsetWidth;
             slots.forEach((s, i) => {
-                Sound.play('slide', 560 + i * 110);   // each card lands about 0.56 s into its flight
+                Sound.play('slide', 560 + i * 110, [r.id, i]);   // each card lands about 0.56 s into its flight
                 s.style.transition = `transform .75s cubic-bezier(.2,.75,.25,1) ${i * 0.11}s`;
                 s.style.transform = '';
                 setTimeout(() => { s.style.transition = ''; s.style.pointerEvents = ''; }, 800 + i * 110);
@@ -595,7 +628,8 @@
                     // flip on the next frame; if frames are paused (some devices, hidden
                     // previews), flip anyway, so a turned card is never left face down
                     let done = false;
-                    const go = () => { if (!done) { done = true; Sound.play('flip'); flip(); } };
+                    // two takes on from its landing, so a card's turn doesn't echo how it landed
+                    const go = () => { if (!done) { done = true; Sound.play('flip', 0, [r.id, i + 2]); flip(); } };
                     Promise.race([face.decode ? face.decode().catch(() => {}) : Promise.resolve(), wait(1500)])
                         .then(() => { requestAnimationFrame(go); setTimeout(go, 400); });
                 } else {
@@ -1047,7 +1081,7 @@
         const tool = t.closest('[data-tool]');
         if (tool) {
             if (tool.dataset.tool === 'about') { location.href = 'about.html'; return; }
-            if (tool.dataset.tool === 'fx' || tool.dataset.tool === 'music') { Sound.toggle(tool.dataset.tool); return renderSide(); }
+            if (tool.dataset.tool === 'fx' || tool.dataset.tool === 'music') { Sound.toggle(tool.dataset.tool); return renderSoundbar(); }
             return tool.dataset.tool === 'history' ? openHistory() : freshReading();
         }
         if (t.closest('[data-companion]')) return openCompanion();
@@ -1161,6 +1195,7 @@
             $('rotate-img').src = D.back.s;
             layout();
             renderPrompt();
+            renderSoundbar();
             if (ROOMS) {
                 let was = null;
                 try { was = JSON.parse(sessionStorage.getItem('tarot.room') || 'null'); } catch (e) { /* fine */ }

@@ -1,6 +1,6 @@
 {
  "generatedBy": "arcana.py export --public (built from the makers' home table)",
- "version": "c9d05f94c2ec",
+ "version": "d4c4e59988f6",
  "deckName": "Cow & Fox Tarot",
  "mat": "art/mat-0cbd8d758a.jpg",
  "back": {
@@ -2777,5 +2777,31 @@
    "labels": false
   }
  ],
+ "sounds": {
+  "riffle": [
+   "sound/shuffle-1-43b9780c8c.m4a",
+   "sound/shuffle-2-5898fa19a1.m4a",
+   "sound/shuffle-3-b898f94aac.m4a"
+  ],
+  "slide": [
+   "sound/placed-1-37217897ba.m4a",
+   "sound/placed-2-2253486174.m4a",
+   "sound/placed-3-22f922f9c8.m4a",
+   "sound/placed-4-de1e306a5a.m4a"
+  ],
+  "flip": [
+   "sound/placed-1-37217897ba.m4a",
+   "sound/placed-2-2253486174.m4a",
+   "sound/placed-3-22f922f9c8.m4a",
+   "sound/placed-4-de1e306a5a.m4a"
+  ],
+  "seal": [
+   "sound/seal-853c8afded.m4a"
+  ],
+  "music": {
+   "src": "sound/music-loop-4dd4865b52.m4a",
+   "seconds": 128.0
+  }
+ },
  "showMeanings": true
 }
