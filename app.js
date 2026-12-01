@@ -600,6 +600,15 @@
         return st && !room.key && st.guestsMayTurn === false ? esc(st.reader) + ' turns' : 'tap to turn';
     }
     function by(who) { return who === WHO ? 'you' : NAME[who]; }
+    // refresh only the hints under face-down cards (12/01: a room update used to repaint the whole
+    // reading without animation, and caught a card mid-flip, so it popped face up instead of turning)
+    function relabel() {
+        if (!shown) return;
+        shown.positions.forEach((p, i) => {
+            const lbl = $('lbl-' + i);
+            if (!p.turned && lbl) lbl.innerHTML = `${esc(lower(p.label))}<small>${turnHint()}</small>`;
+        });
+    }
 
     function paint(r, prev, animate) {
         const mat = $('mat');
@@ -628,11 +637,12 @@
                     // flip on the next frame; if frames are paused (some devices, hidden
                     // previews), flip anyway, so a turned card is never left face down
                     let done = false;
+                    slot.dataset.flipping = '1';   // an animated flip is on its way (see the else below)
                     // two takes on from its landing, so a card's turn doesn't echo how it landed
-                    const go = () => { if (!done) { done = true; Sound.play('flip', 0, [r.id, i + 2]); flip(); } };
+                    const go = () => { if (!done) { done = true; delete slot.dataset.flipping; Sound.play('flip', 0, [r.id, i + 2]); flip(); } };
                     Promise.race([face.decode ? face.decode().catch(() => {}) : Promise.resolve(), wait(1500)])
                         .then(() => { requestAnimationFrame(go); setTimeout(go, 400); });
-                } else {
+                } else if (!slot.dataset.flipping) {   // a still repaint never cuts an animated flip short
                     const f = slot.querySelector('.flip');
                     f.style.transition = 'none'; flip(); void f.offsetWidth; f.style.transition = '';
                 }
@@ -911,7 +921,7 @@
         if (!room) return;
         room.state = st; room.at = Date.now();
         if (mode === 'setup') { renderPrompt(); renderSide(); }
-        else if (shown) paint(shown, shown, false);   // who may turn can change mid-reading
+        else relabel();   // who may turn can change mid-reading: the face-down hints only, never a card
         if ($('companion') && $('companion').classList.contains('on')) renderRoomPanel();
         poll();
     }
