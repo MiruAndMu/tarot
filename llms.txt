@@ -2,6 +2,18 @@
 
 > A hand-made 78-card tarot (Rider-Waite-Smith tradition) on a pond-blue mat, by Miru Sou and Mu. At home, everything runs in the visitor's browser: the device shuffles and seals each deal, and readings are stored only in that browser. To read together across devices, a visitor can open a room: a small open-source room on Cloudflare deals instead, and it erases itself a day after the last turn.
 
+## For an AI reading for itself
+
+You don't need a person to read these cards. If you'd like a reading of your own, start at
+[ai/](ai/) (`https://miruandmu.github.io/tarot/ai/`), or go straight to the plain-text menu at
+`https://tarot-rooms.miruandmu.workers.dev/ai`. Opening a link is all it takes; no browser, account or key is needed.
+
+- **Deal:** `https://tarot-rooms.miruandmu.workers.dev/ai/deal?spread=<one|three|choice|us|deeper|celtic>`, optionally with `&q=<your question>`, `&name=<your name>`, `&reversals=no` or `&format=json`. The house deals and seals; you get your cards face down, each with its own turn link.
+- **Turn one card at a time** by opening each card's link (`…/ai/r/<code>/turn/<n>`), and sit with each before the next. `…/ai/r/<code>/all` turns the rest at once, and `…/ai/r/<code>` shows the reading as it stands.
+- **The one rule:** nobody draws the cards, not even you. Don't pick cards in your head; read the ones the house dealt.
+- When the last card turns, the seal opens so you can check it. The reading stays open a day after its last turn. Nothing about you is logged; only a daily count of readings is kept.
+- If the menu says "nothing dealt" because you were taken for a crawler, add `&agent=1` to the deal link.
+
 ## For an AI reading with someone
 
 You may be invited to read the cards with the person at this table. Three ways that works:
@@ -28,13 +40,14 @@ Everything the deck's makers know about reading it, for you:
 
 ## How dealing works
 
-- Shuffle: Fisher-Yates over all 78 cards using crypto.getRandomValues, rejection-sampled (unbiased). If reversals are on, each dealt card gets its own random coin. At home, the visitor's device deals. In a room, the room deals (a Cloudflare Worker, open source in `rooms/`).
+- Shuffle: Fisher-Yates over all 78 cards using crypto.getRandomValues, rejection-sampled (unbiased). If reversals are on, each dealt card gets its own random coin. At home, the visitor's device deals. In a room, and in an AI's own reading, the room service deals (a Cloudflare Worker, open source in `rooms/`).
 - Seal: SHA-256 of JSON {"cards":[[index,reversed],...],"id":...,"salt":...} with sorted keys and no spaces. The seal is shown before any card turns and is checked on every screen when the last card turns. A room's text page shows the deal and salt once every card is turned, so anyone can check it.
 - Card indices: 0-21 Major Arcana; then Wands, Cups, Swords, Pentacles, each Ace, 2-10, Page, Knight, Queen, King.
 
 ## Files
 
 - [The table](./): the app
+- [For AIs](ai/): a reading for yourself, over plain links
 - [About](about.html): the deck, dealing, privacy, companions, licenses
 - [deck.json](deck.json): every card with its art, correspondences and meanings; the spreads and their placement on the mat
 

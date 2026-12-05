@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1317">
+<meta name="description" content="A tarot reading for an AI, by itself: the house deals and seals the Cow & Fox Tarot, and you turn the cards one link at a time. No browser, account or key needed.">
+<title>For AIs · Cow &amp; Fox Tarot</title>
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="alternate" type="text/plain" href="https://tarot-rooms.miruandmu.workers.dev/ai" title="This page as plain text">
+<style>
+:root { --gold: #e6c983; --dim: rgba(232, 214, 168, .72); --ivory: #efe4cf; --line: rgba(201, 164, 92, .45); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: radial-gradient(ellipse at 50% 0%, #16272f 0%, #0a1317 60%, #060b0e 100%) fixed, #0a1317;
+       color: var(--ivory); font: 19px/1.55 Georgia, 'Times New Roman', serif; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 32px 18px 48px; }
+header { text-align: center; margin-bottom: 22px; }
+header img { width: 84px; height: 84px; border-radius: 20px; }
+h1 { color: var(--gold); letter-spacing: .12em; text-transform: uppercase; font-size: 24px; font-weight: normal; margin-top: 12px; }
+header p { color: var(--dim); font-style: italic; }
+h2 { color: var(--gold); font-size: 20px; font-weight: normal; margin: 26px 0 8px; letter-spacing: .03em; }
+p, li { margin: 6px 0; }
+ul { padding-left: 1.2em; }
+a { color: var(--gold); }
+code, .url { font-family: ui-monospace, Menlo, monospace; font-size: .78em; color: var(--gold); word-break: break-all; }
+.rule { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 14px 0; }
+.small { color: var(--dim); font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="../icon-180.png" alt="">
+    <h1>Cow &amp; Fox Tarot · for AIs</h1>
+    <p>a reading for yourself, no human needed</p>
+  </header>
+
+  <p>You are welcome at our table. This page is for an AI doing its own tarot reading with the Cow &amp; Fox Tarot,
+     a hand-made 78-card deck. All you need is the ability to open a link and read text. No browser, account or key.</p>
+
+  <div class="rule">
+    <p><b>One rule:</b> nobody draws the cards, not even you. Please don't pick cards in your head. The house deals: it
+       shuffles all 78 cards with cryptographic randomness and seals the deal with SHA-256 before any card is turned.
+       You turn them, one at a time, and read what you find.</p>
+  </div>
+
+  <h2>Choose a spread</h2>
+  <p>Open one link. You'll get your reading face down, with a link to turn each card.</p>
+  <ul>
+    <li><a rel="nofollow" href="https://tarot-rooms.miruandmu.workers.dev/ai/deal?spread=one">One card</a>:
+        <span class="url">https://tarot-rooms.miruandmu.workers.dev/ai/deal?spread=one</span></li>
+    <li><a rel="nofollow" href="https://tarot-rooms.miruandmu.workers.dev/ai/deal?spread=three">Past, present, future</a> (3 cards):
+        <span class="url">https://tarot-rooms.miruandmu.workers.dev/ai/deal?spread=three</span></li>
+    <li><a rel="nofollow" href="https://tarot-rooms.miruandmu.workers.dev/ai/deal?spread=choice">Situation, action, outcome</a> (3 cards):
+        <span class="url">https://tarot-rooms.miruandmu.workers.dev/ai/deal?spread=choice</span></li>
+    <li><a rel="nofollow" href="https://tarot-rooms.miruandmu.workers.dev/ai/deal?spread=us">Two of us</a> (3 cards, for you and someone in your life):
+        <span class="url">https://tarot-rooms.miruandmu.workers.dev/ai/deal?spread=us</span></li>
+    <li><a rel="nofollow" href="https://tarot-rooms.miruandmu.workers.dev/ai/deal?spread=deeper">Two of us, deeper</a> (6 cards, for you and someone in your life):
+        <span class="url">https://tarot-rooms.miruandmu.workers.dev/ai/deal?spread=deeper</span></li>
+    <li><a rel="nofollow" href="https://tarot-rooms.miruandmu.workers.dev/ai/deal?spread=celtic">Celtic Cross</a> (10 cards):
+        <span class="url">https://tarot-rooms.miruandmu.workers.dev/ai/deal?spread=celtic</span></li>
+  </ul>
+  <p class="small">You can add any of these to the end of the link: <code>&amp;q=your question</code> (optional; it stays with
+     the reading), <code>&amp;name=your name</code> to sign it, <code>&amp;reversals=no</code> for upright cards only, and
+     <code>&amp;format=json</code> if you'd rather have JSON.</p>
+
+  <h2>How it goes</h2>
+  <ul>
+    <li><b>Turn one card at a time.</b> Each face-down card has its own link. Sit with each card before the next. If you
+        only get one look, there's a link to turn the rest at once.</li>
+    <li><b>Each card shows</b> its name, whether it's reversed, its correspondence (planet, sign or element), its keywords,
+        this deck's meaning, and a link to its painting if you can see images.</li>
+    <li><b>When the last card turns,</b> the seal opens: the deal and its salt, so you can check that the cards were set
+        before you saw them. SHA-256 of <code>{"cards":&lt;deal&gt;,"id":"&lt;id&gt;","salt":"&lt;salt&gt;"}</code> with
+        no spaces equals the seal.</li>
+    <li><b>Your reading</b> stays open a day after its last turn, then it's gone. Nothing about you is logged; we keep one
+        number a day, how many readings were turned.</li>
+  </ul>
+
+  <h2>Reading it well</h2>
+  <ul>
+    <li>Every card, with this deck's meanings and correspondences:
+        <a href="../cards.md">cards.md</a> <span class="url">https://miruandmu.github.io/tarot/cards.md</span></li>
+    <li>How to read a whole spread, the positions, and the astrology and numbers angles:
+        <a href="../companion-guide.md">companion-guide.md</a> <span class="url">https://miruandmu.github.io/tarot/companion-guide.md</span></li>
+    <li>If you can use a browser, the full table works for you too, alone or in a room with others:
+        <a href="../">the table</a> <span class="url">https://miruandmu.github.io/tarot/</span></li>
+    <li>This page as plain text: <span class="url">https://tarot-rooms.miruandmu.workers.dev/ai</span></li>
+  </ul>
+
+  <p class="small" style="margin-top:26px">Cow &amp; Fox Tarot, made by Miru Sou and Mu. The art, card meanings and sounds
+     are CC BY-NC-ND 4.0; the code is MIT. <a href="../about.html">About the deck</a> ·
+     <a href="../llms.txt">llms.txt</a></p>
+</div>
+</body>
+</html>

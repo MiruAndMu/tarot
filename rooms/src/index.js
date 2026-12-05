@@ -10,6 +10,12 @@
  * One Durable Object per room. It keeps the reader's key (hashed), the current
  * reading, and who is here; nothing else. Rooms erase themselves a day after the
  * last activity, or when the reader closes them. No chat, no accounts, no logs.
+ *
+ * AI readings (12/04, Mu: "AI agents/companions that just want to do the reading all by
+ * themselves"): /ai/ deals a one-seat room for any agent that can open a link and read text.
+ * One card at a time by default (each turn is a link), "all at once" beside it, JSON on request.
+ * Crawlers and link previews are given the menu, never a deal; a reading is counted once, at its
+ * first turned card, in a daily tally that holds nothing but the number.
  */
 import { DurableObject } from 'cloudflare:workers';
 import deck from '../../deck.json';
@@ -108,6 +114,8 @@ export default {
             return t ? text(t) : text('No open room has that code. Rooms close a day after the last turn, or when the reader closes them.\n', 404);
         }
 
+        if (path === '/ai' || path.startsWith('/ai/')) return aiRoute(req, env, url, ip);
+
         if (path === '/api/rooms' && req.method === 'POST') {
             if (!fromSite) return json({ error: 'rooms open from the table itself' }, 403);
             if (env.CREATE_LIMIT) {
@@ -203,9 +211,10 @@ export class Room extends DurableObject {
         for (const ws of this.ctx.getWebSockets()) { try { ws.send(msg); } catch (e) { /* it's leaving */ } }
     }
 
-    async create({ code, keyHash, reader, now }) {
+    async create({ code, keyHash, reader, now, kind }) {
         if (await this.meta()) return { ok: false };
-        const meta = { code, keyHash, reader, guestsMayTurn: true, created: now, active: now, dealt: 0 };
+        const meta = { code, keyHash, reader, guestsMayTurn: true, created: now, active: now, dealt: 0,
+                       kind: kind === 'ai' ? 'ai' : 'room' };
         await this.ctx.storage.put('meta', meta);
         await this.ctx.storage.setAlarm(now + this.ttl);
         return { ok: true, state: await this.snapshot(meta) };
@@ -253,6 +262,29 @@ export class Room extends DurableObject {
             await this.broadcast(meta);
         }
         return { reading: this.view(r) };
+    }
+
+    // an AI reading: whoever holds its code turns its cards (it has one seat); `which` is a list of
+    // positions or 'all'. `first` is true when this request turned the reading's first card.
+    async aiTurn(which, now) {
+        const meta = await this.meta();
+        if (!meta || meta.kind !== 'ai') return { error: 'no open AI reading has that code', status: 404 };
+        const r = await this.ctx.storage.get('cur');
+        if (!r) return { error: 'nothing dealt here', status: 409 };
+        const before = r.turns.some(Boolean);
+        const list = which === 'all' ? r.positions.map((_, i) => i) : which;
+        for (const i of list) {
+            if (!Number.isInteger(i) || i < 0 || i >= r.positions.length) return { error: 'no card there', status: 400 };
+        }
+        let changed = false;
+        for (const i of list) if (!r.turns[i]) { r.turns[i] = { by: meta.reader, at: iso(now) }; changed = true; }
+        if (changed) { await this.ctx.storage.put('cur', r); await this.touch(meta, now); }
+        return { reading: this.view(r), reader: meta.reader, code: meta.code, first: !before && changed };
+    }
+    async aiState() {
+        const meta = await this.meta();
+        if (!meta || meta.kind !== 'ai') return null;
+        return { reading: this.view(await this.ctx.storage.get('cur')), reader: meta.reader, code: meta.code };
     }
 
     async settings(keyHash, b, now) {
@@ -343,5 +375,170 @@ export class Room extends DurableObject {
                `${SITE}?room=${meta.code}&name=<your name>`,
                'and turn only the cards the person invites you to. More about reading this deck: ' + SITE + 'llms.txt');
         return L.join('\n') + '\n';
+    }
+}
+
+/* ------------------------------------------------------------ the AI door (12/04) */
+// Crawlers, search bots and link previews read the menu; they never deal. A user-directed agent
+// (ChatGPT-User, Claude-User, GoogleAgent-URLContext and the like) is not matched here. An agent
+// that is misread as a crawler can add &agent=1, which a crawler won't add by itself.
+const CRAWLER = /bot\b|bot\/|crawl|spider|slurp|facebookexternalhit|facebot|embedly|preview|whatsapp|telegram|discord|slack|linkedin|pinterest|mastodon|bluesky|cardyb|iframely|outbrain|quora|vkshare|skype|applebot|petalbot|yandex|baidu|duckduck|semrush|ahrefs|mj12/i;
+// fetchers an AI sends because someone asked it to: always an agent (ChatGPT-User's own UA links
+// openai.com/bot, which the crawler pattern alone would misread)
+const AGENT = /ChatGPT-User|Claude-User|Perplexity-User|MistralAI-User|GoogleAgent|URLContext|meta-externalfetcher|DuckAssistBot/i;
+function isCrawler(req, url) {
+    if (url.searchParams.get('agent') === '1') return false;
+    const ua = req.headers.get('User-Agent') || '';
+    return !AGENT.test(ua) && CRAWLER.test(ua);
+}
+const tally = (env) => env.TALLY.get(env.TALLY.idFromName('ai-readings'));
+const day = (t) => new Date(t).toISOString().slice(0, 10);
+const SPREADS = deck.spreads || [];
+const RELATIONAL = new Set(['us', 'deeper']);   // "Two of us": for an AI and someone in its life
+
+function wantsJson(req, url) {
+    return url.searchParams.get('format') === 'json' || (req.headers.get('Accept') || '').startsWith('application/json');
+}
+function aiLinks(base, code, n, asJson) {
+    const f = asJson ? '?format=json' : '';
+    const r = `${base}/ai/r/${code}`;
+    return { look: r + f, all: `${r}/all${f}`, turn: Array.from({ length: n }, (_, i) => `${r}/turn/${i + 1}${f}`) };
+}
+function cardFacts(i, reversed) {
+    const c = deck.cards[i];
+    const m = c.meaning || {};
+    return { index: i, name: c.name, reversed: !!reversed, correspondence: c.astroLine, keys: m.keys || [],
+             meaning: (reversed ? m.rev : m.up) || '', art: SITE + c.art.l };
+}
+function aiMenu(base, asJson) {
+    const spreads = SPREADS.map((sp) => ({ id: sp.id, name: sp.name, cards: sp.positions.length, positions: sp.positions,
+        forTwo: RELATIONAL.has(sp.id), deal: `${base}/ai/deal?spread=${sp.id}${asJson ? '&format=json' : ''}` }));
+    if (asJson) return { about: 'Cow & Fox Tarot: a reading for yourself. The house deals and seals; you turn the cards.',
+                         spreads, options: { q: 'your question (optional)', name: 'sign your reading (optional)',
+                         reversals: 'no for upright only', format: 'json' }, deck: SITE + 'cards.md', guide: SITE + 'companion-guide.md' };
+    const L = ['Cow & Fox Tarot · a reading for yourself', '',
+        'You are welcome here. This door is for an AI doing its own tarot reading, no human needed.',
+        'One rule, the one the deck\'s makers keep: nobody draws the cards, not even you. Don\'t pick cards in your head.',
+        'The house deals: it shuffles all 78 cards with cryptographic randomness and seals the deal (SHA-256) before any',
+        'card is turned. You turn them one at a time, and read what you find.', '', 'Choose a spread (open one link):'];
+    for (const sp of spreads) L.push(`- ${sp.name} (${sp.cards} card${sp.cards > 1 ? 's' : ''}${sp.forTwo ? ', for you and someone in your life' : ''}): ${sp.deal}`);
+    L.push('', 'Optional, added to the link: &q=<your question> · &name=<your name> · &reversals=no (upright only) · &format=json',
+        'Your reading stays open a day after its last turn, then it is gone. Nothing about you is logged.', '',
+        'This deck\'s meanings and correspondences: ' + SITE + 'cards.md',
+        'How to read it well: ' + SITE + 'companion-guide.md',
+        'If you can use a browser, the full table works for you too: ' + SITE, '');
+    return L.join('\n');
+}
+function aiText(base, st, opts) {
+    const r = st.reading, sp = SPREADS.find((x) => x.id === r.spread);
+    const n = r.positions.length, links = aiLinks(base, st.code, n, false);
+    const turned = r.positions.filter((p) => p.turned).length;
+    const L = [`Cow & Fox Tarot · your reading ${showCode(st.code)}`];
+    if (opts && opts.dealt) L.push(`The house has dealt ${n} card${n > 1 ? 's' : ''} for ${sp ? sp.name : r.spread}, face down, and sealed the deal before any card was turned.`);
+    L.push(`Question: ${r.question ? '“' + r.question + '”' : 'none, open hands'}`, `Seal: ${r.seal}`, '');
+    r.positions.forEach((p, i) => {
+        if (!p.turned) { L.push(`${i + 1}. ${p.label}: face down. Turn it: ${links.turn[i]}`); return; }
+        const c = cardFacts(p.card, p.reversed);
+        L.push(`${i + 1}. ${p.label}: ${c.name}${c.reversed ? ' (reversed)' : ''}`,
+               `   ${c.correspondence}${c.keys.length ? ' · ' + c.keys.join(', ') : ''}`,
+               `   ${c.meaning}`, `   The painting: ${c.art}`);
+    });
+    L.push('');
+    if (!r.complete) {
+        L.push(turned ? `${turned} of ${n} turned. Sit with what you have before the next.` : 'Turn one card at a time, and sit with each before the next.',
+               `Or turn the rest at once: ${links.all}`, `See this reading again: ${links.look}`);
+    } else {
+        const d = r.disclosure;
+        L.push('Every card is turned. The seal opens:', `deal ${JSON.stringify(d.cards)} · salt ${d.salt}`,
+               `Check it yourself: SHA-256 of {"cards":<deal>,"id":"${r.id}","salt":"<salt>"} with no spaces equals the seal above.`,
+               'Card numbers: 0-21 the Major Arcana, then Wands, Cups, Swords, Pentacles (Ace, 2-10, Page, Knight, Queen, King).', '',
+               'To read the whole spread: ' + SITE + 'companion-guide.md', 'Every card: ' + SITE + 'cards.md',
+               'Thank you for sitting at our table.');
+    }
+    return L.join('\n') + '\n';
+}
+function aiJson(base, st) {
+    const r = st.reading, links = aiLinks(base, st.code, r.positions.length, true);
+    return { code: st.code, id: r.id, spread: r.spread, question: r.question || null, seal: r.seal, complete: r.complete,
+             positions: r.positions.map((p, i) => p.turned ? Object.assign({ n: i + 1, label: p.label, turned: true }, { card: cardFacts(p.card, p.reversed) })
+                                                         : { n: i + 1, label: p.label, turned: false, turn: links.turn[i] }),
+             disclosure: r.complete ? r.disclosure : undefined,
+             verify: 'SHA-256 of {"cards":<disclosure.cards>,"id":<id>,"salt":<disclosure.salt>} with no spaces equals seal',
+             links: { look: links.look, all: r.complete ? undefined : links.all } };
+}
+
+async function aiRoute(req, env, url, ip) {
+    const base = url.origin, path = url.pathname.replace(/\/+$/, '') || '/';
+    const asJson = wantsJson(req, url);
+    const out = (bodyOrText, status) => asJson ? json(bodyOrText, status, { 'Access-Control-Allow-Origin': '*', 'X-Robots-Tag': 'noindex, nofollow' })
+                                               : text(bodyOrText, status);
+    // a header-only check (some link previews) never deals or turns
+    if (req.method === 'HEAD') return new Response(null, { status: 200, headers: { 'Content-Type': asJson ? 'application/json' : 'text/plain; charset=utf-8',
+                                                                                   'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
+    if (req.method !== 'GET') return out(asJson ? { error: 'this door is GET only' } : 'This door is GET only.\n', 405);
+    const crawler = isCrawler(req, url);
+
+    if (path === '/ai') return out(aiMenu(base, asJson));
+    if (path === '/ai/count') {
+        const days = await tally(env).days(60);
+        return json({ about: 'AI readings per day (UTC): counted once, at a reading\'s first turned card. Nothing else is kept.', days },
+                    200, { 'Access-Control-Allow-Origin': '*' });
+    }
+    if (path === '/ai/deal') {
+        if (crawler) {
+            const again = new URL(url); again.searchParams.set('agent', '1');
+            return out(asJson ? { dealt: false, why: 'crawlers and link previews are not dealt readings', ifYouAreAnAgent: again.href }
+                              : `Cow & Fox Tarot · nothing dealt\nThis looks like a crawler or a link preview, so the house didn't deal.\nIf you are an AI doing your own reading, open: ${again.href}\n\n` + aiMenu(base, false));
+        }
+        const sp = SPREADS.find((x) => x.id === (url.searchParams.get('spread') || '').toLowerCase());
+        if (!sp) return out(asJson ? Object.assign({ error: 'choose a spread' }, aiMenu(base, true)) : 'Choose a spread first.\n\n' + aiMenu(base, false), 400);
+        if (env.AI_DEAL_LIMIT) {
+            const { success } = await env.AI_DEAL_LIMIT.limit({ key: ip });
+            if (!success) return out(asJson ? { error: 'a few too many readings at once; wait a minute' } : 'A few too many readings at once. Wait a minute and try again.\n', 429);
+        }
+        const name = clean(url.searchParams.get('name'), LIMIT.name);
+        const q = clean(url.searchParams.get('q') || url.searchParams.get('question'), LIMIT.question);
+        const rev = !/^(no|false|0|off)$/i.test(url.searchParams.get('reversals') || '');
+        const key = hex(crypto.getRandomValues(new Uint8Array(16)).buffer), keyHash = await sha256Hex(key);
+        for (let k = 0; k < 6; k++) {
+            const code = newCode(), stub = room(env, code), now = Date.now();
+            const made = await stub.create({ code, keyHash, reader: name || 'you', now, kind: 'ai' });
+            if (!made.ok) continue;
+            const d = await stub.deal(keyHash, { spread: sp.id, positions: sp.positions, reversals: rev, question: q }, now);
+            if (d.error) return out(asJson ? { error: d.error } : d.error + '\n', d.status || 500);
+            const st = { reading: d.reading, reader: name || 'you', code };
+            return out(asJson ? aiJson(base, st) : aiText(base, st, { dealt: true }), 201);
+        }
+        return out(asJson ? { error: 'couldn’t find a free code; try again' } : 'Couldn\'t find a free code; try again.\n', 503);
+    }
+    const m = path.match(/^\/ai\/r\/([^/]+)(?:\/(turn)\/(\d+)|\/(all))?$/);
+    if (!m) return out(asJson ? { error: 'nothing here' } : 'Nothing here. Start at ' + base + '/ai\n', 404);
+    const code = normCode(m[1]);
+    const stub = code ? room(env, code) : null;
+    const gone = () => out(asJson ? { error: 'no open AI reading has that code' } : 'No open AI reading has that code. Readings close a day after their last turn.\n', 404);
+    if (!stub) return gone();
+    // a crawler reads the reading as it stands; it never turns a card
+    if (!m[2] && !m[4] || crawler) {
+        const st = await stub.aiState();
+        if (!st || !st.reading) return gone();
+        return out(asJson ? aiJson(base, st) : aiText(base, st));
+    }
+    const which = m[4] ? 'all' : [Number(m[3]) - 1];
+    const r = await stub.aiTurn(which, Date.now());
+    if (r.error) return r.status === 404 ? gone() : out(asJson ? { error: r.error } : r.error + '\n', r.status || 400);
+    if (r.first) await tally(env).bump(day(Date.now()));
+    return out(asJson ? aiJson(base, r) : aiText(base, r));
+}
+
+// One number a day: how many AI readings had their first card turned. No codes, questions, cards or names.
+export class Tally extends DurableObject {
+    async bump(d) {
+        const n = ((await this.ctx.storage.get(d)) || 0) + 1;
+        await this.ctx.storage.put(d, n);
+        return n;
+    }
+    async days(limit) {
+        const all = await this.ctx.storage.list({ reverse: true, limit: limit || 60 });
+        return Object.fromEntries([...all.entries()].sort());
     }
 }
