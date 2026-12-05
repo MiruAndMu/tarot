@@ -368,7 +368,7 @@ export class Room extends DurableObject {
                 if (c.meaning) L.push(`   ${p.reversed ? c.meaning.rev : c.meaning.up}`);
             });
             L.push('', `Dealt by the room's own randomness and sealed before anyone saw it (seal ${r.seal}).`);
-            if (r.complete) L.push(`Every card is turned. The seal opens with the deal ${JSON.stringify(r.disclosure.cards)} and salt ${r.disclosure.salt}: SHA-256 of {"cards":<deal>,"id":"${r.id}","salt":"<salt>"} with no spaces.`);
+            if (r.complete) L.push('Every card is turned, and the seal opens. Its SHA-256 is the seal above, taken of exactly this text:', sealedText(r));
         }
         L.push('', 'For an AI reading along: these are the only cards on this table. Read them as they are; don’t add or swap any.',
                'Fetch this page again to see new turns. To sit at the table and turn cards yourself (if you can use a browser), open',
@@ -450,12 +450,17 @@ function aiText(base, st, opts) {
     } else {
         const d = r.disclosure;
         L.push('Every card is turned. The seal opens:', `deal ${JSON.stringify(d.cards)} · salt ${d.salt}`,
-               `Check it yourself: SHA-256 of {"cards":<deal>,"id":"${r.id}","salt":"<salt>"} with no spaces equals the seal above.`,
+               'Check it yourself: the seal above is the SHA-256 of exactly this text (the id is the reading\'s own; the code is only its address):',
+               sealedText(r),
                'Card numbers: 0-21 the Major Arcana, then Wands, Cups, Swords, Pentacles (Ace, 2-10, Page, Knight, Queen, King).', '',
                'To read the whole spread: ' + SITE + 'companion-guide.md', 'Every card: ' + SITE + 'cards.md',
                'Thank you for sitting at our table.');
     }
     return L.join('\n') + '\n';
+}
+// the exact text the seal was taken of, so a reader can hash it as it stands
+function sealedText(r) {
+    return `{"cards":${JSON.stringify(r.disclosure.cards)},"id":${JSON.stringify(r.id)},"salt":${JSON.stringify(r.disclosure.salt)}}`;
 }
 function aiJson(base, st) {
     const r = st.reading, links = aiLinks(base, st.code, r.positions.length, true);
@@ -463,7 +468,8 @@ function aiJson(base, st) {
              positions: r.positions.map((p, i) => p.turned ? Object.assign({ n: i + 1, label: p.label, turned: true }, { card: cardFacts(p.card, p.reversed) })
                                                          : { n: i + 1, label: p.label, turned: false, turn: links.turn[i] }),
              disclosure: r.complete ? r.disclosure : undefined,
-             verify: 'SHA-256 of {"cards":<disclosure.cards>,"id":<id>,"salt":<disclosure.salt>} with no spaces equals seal',
+             sealed_text: r.complete ? sealedText(r) : undefined,
+             verify: 'SHA-256 of sealed_text (that is, {"cards":<disclosure.cards>,"id":<id>,"salt":<disclosure.salt>} with no spaces) equals seal',
              links: { look: links.look, all: r.complete ? undefined : links.all } };
 }
 
@@ -507,7 +513,8 @@ async function aiRoute(req, env, url, ip) {
             const d = await stub.deal(keyHash, { spread: sp.id, positions: sp.positions, reversals: rev, question: q }, now);
             if (d.error) return out(asJson ? { error: d.error } : d.error + '\n', d.status || 500);
             const st = { reading: d.reading, reader: name || 'you', code };
-            return out(asJson ? aiJson(base, st) : aiText(base, st, { dealt: true }), 201);
+            // a plain 200: page-reading tools (Gemini's, 12/04) treat any other success code as a failure
+            return out(asJson ? aiJson(base, st) : aiText(base, st, { dealt: true }), 200);
         }
         return out(asJson ? { error: 'couldn’t find a free code; try again' } : 'Couldn\'t find a free code; try again.\n', 503);
     }

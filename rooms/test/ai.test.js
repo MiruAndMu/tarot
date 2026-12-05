@@ -54,7 +54,7 @@ test('the menu: every spread, a deal link each, the one rule', async () => {
 test('one card at a time: dealt face down, turned by link, counted once at the first card', async () => {
     const before = await count();
     const d = await txt('/ai/deal?spread=three&q=What%20am%20I%20becoming%3F&name=Tester');
-    assert.equal(d.status, 201);
+    assert.equal(d.status, 200);
     assert.match(d.body, /The house has dealt 3 cards for Past, present, future/);
     assert.match(d.body, /Question: “What am I becoming\?”/);
     assert.match(d.body, /Seal: [0-9a-f]{64}/);
@@ -76,7 +76,7 @@ test('one card at a time: dealt face down, turned by link, counted once at the f
 
 test('all at once, and the seal opens true', async () => {
     const d = await js('/ai/deal?spread=celtic&reversals=no');
-    assert.equal(d.status, 201);
+    assert.equal(d.status, 200);
     assert.equal(d.body.positions.length, 10);
     assert.ok(d.body.positions.every((p) => !p.turned && p.turn.includes('format=json')));
     const all = await js(new URL(d.body.links.all).pathname);
@@ -86,8 +86,12 @@ test('all at once, and the seal opens true', async () => {
     const seal = createHash('sha256').update(`{"cards":${JSON.stringify(cards)},"id":${JSON.stringify(all.body.id)},"salt":${JSON.stringify(salt)}}`).digest('hex');
     assert.equal(seal, all.body.seal);
     assert.deepEqual(cards, all.body.positions.map((p) => [p.card.index, p.card.reversed]));
+    assert.equal(createHash('sha256').update(all.body.sealed_text).digest('hex'), all.body.seal, 'sealed_text hashes to the seal');
     const t = await txt(`/ai/r/${all.body.code}`);
     assert.match(t.body, /Every card is turned\. The seal opens:/);
+    // the text page prints the exact sealed text, so an AI with any hash tool can check it as it stands
+    const line = t.body.split('\n').find((l) => l.startsWith('{"cards":'));
+    assert.equal(createHash('sha256').update(line).digest('hex'), all.body.seal);
 });
 
 test('crawlers and link previews: nothing dealt, nothing turned, nothing counted', async () => {
@@ -117,7 +121,7 @@ test('crawlers and link previews: nothing dealt, nothing turned, nothing counted
 
 test('an agent misread as a crawler can say so', async () => {
     const r = await txt('/ai/deal?spread=one&agent=1', 'MyAgentBot/1.0');
-    assert.equal(r.status, 201);
+    assert.equal(r.status, 200);
     assert.match(r.body, /The house has dealt 1 card/);
 });
 
