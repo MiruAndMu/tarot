@@ -9,13 +9,15 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Tally"] }],
   "vars": {
     // the only pages allowed to open rooms, deal and turn
-    "SITE_ORIGINS": "https://miruandmu.github.io"
+    "SITE_ORIGINS": "https://miruandmu.github.io",
+    // AI deals a UTC day, all agents together, so the AI door never spends the human rooms' share
+    "AI_DAILY_CAP": "500"
   },
   "ratelimits": [
     { "name": "CREATE_LIMIT", "namespace_id": "4101", "simple": { "limit": 6, "period": 60 } },
     { "name": "REQ_LIMIT", "namespace_id": "4102", "simple": { "limit": 120, "period": 60 } },
-    // AI readings: agent services share addresses, so a little roomier than room creation
-    { "name": "AI_DEAL_LIMIT", "namespace_id": "4103", "simple": { "limit": 20, "period": 60 } }
+    // AI readings, per address: the same pace as opening rooms (12/07; the whole door also has a daily ceiling, AI_DAILY_CAP)
+    { "name": "AI_DEAL_LIMIT", "namespace_id": "4103", "simple": { "limit": 6, "period": 60 } }
   ],
   // no request logs: rooms carry people's names and sometimes their question
   "observability": { "enabled": false }

@@ -82,6 +82,15 @@
     let closeAt = -1;
     let note = '';
 
+    // said when the room service itself doesn't answer: never a guessed cause (12/07, the safety follow-through)
+    const ROOM_DOWN = 'the room service isn’t answering right now. Your own table still works';
+    function roomDown() { const e = new Error(ROOM_DOWN); e.down = true; return e; }
+    async function roomFetch(url, opts) {
+        let r;
+        try { r = await fetch(url, opts); } catch (e) { throw roomDown(); }
+        const j = await r.json().catch(() => null);
+        return { r, j: j || {}, ours: !!j };
+    }
     function err(msg) {
         const e = $('err'); e.textContent = msg; e.classList.add('on');
         clearTimeout(err.t); err.t = setTimeout(() => e.classList.remove('on'), 5000);
@@ -207,10 +216,9 @@
         async function api(path, b) {
             const h = { 'Content-Type': 'application/json' };
             if (room.key) h['X-Reader-Key'] = room.key;
-            const r = await fetch(`${ROOMS}/api/rooms/${room.code}${path}`, { method: 'POST', headers: h, body: JSON.stringify(b || {}) });
-            const j = await r.json().catch(() => ({}));
-            if (r.status === 404) { roomGone('the room has closed'); throw new Error('the room has closed'); }
-            if (!r.ok) throw new Error(j.error || ('the room said ' + r.status));
+            const { r, j, ours } = await roomFetch(`${ROOMS}/api/rooms/${room.code}${path}`, { method: 'POST', headers: h, body: JSON.stringify(b || {}) });
+            if (r.status === 404 && ours) { roomGone('the room has closed'); throw new Error('the room has closed'); }
+            if (!r.ok) throw j.error ? new Error(j.error) : roomDown();
             return j;
         }
         function mine(v) {
@@ -233,7 +241,7 @@
             },
             async turn(b) { return { reading: mine((await api('/turn', { readingId: b.id, position: b.position, by: room.name })).reading) }; },
             async current() {
-                if (room && !room.up && Date.now() - (room.at || 0) > 8000) await roomRefresh();
+                if (room && !room.up && Date.now() - Math.max(room.at || 0, room.tried || 0) > 8000) await roomRefresh();   // at most every 8 s while the line is down
                 return { reading: room ? mine(room.state && room.state.reading) : null };
             },
             settings: (b) => api('/settings', b),
@@ -902,7 +910,8 @@
         try { if (room.ws) room.ws.close(1000); } catch (e) { /* fine */ }
         const ws = new WebSocket(`${ROOMS.replace(/^http/, 'ws')}/api/rooms/${room.code}/ws?name=${encodeURIComponent(room.name)}`);
         room.ws = ws;
-        ws.onopen = () => { if (room && room.ws === ws) { room.up = true; room.retry = 0; } };
+        const panel = () => { if ($('companion') && $('companion').classList.contains('on')) renderRoomPanel(); };
+        ws.onopen = () => { if (room && room.ws === ws) { const was = room.retry; room.up = true; room.retry = 0; if (was >= 3) panel(); } };
         ws.onmessage = (e) => {
             if (!room || room.ws !== ws) return;
             let m; try { m = JSON.parse(e.data); } catch (x) { return; }   // 'pong'
@@ -915,6 +924,7 @@
             if (e.code === 4000) return roomGone(e.reason || 'the room has closed');
             // a sleeping phone drops the line; come back gently (and at once when the page is seen again)
             if (!document.hidden) room.t = setTimeout(roomConnect, Math.min(15000, 1000 * 2 ** Math.min(4, room.retry++)));
+            if (room.retry === 3) panel();   // a few tries without an answer: say so (once), and keep trying
         };
     }
     function roomState(st) {
@@ -927,11 +937,12 @@
     }
     async function roomRefresh() {
         if (!room) return;
+        room.tried = Date.now();
         try {
-            const r = await fetch(`${ROOMS}/api/rooms/${room.code}`, { cache: 'no-store' });
-            if (r.status === 404) return roomGone('the room has closed');
-            if (r.ok) { room.state = await r.json(); room.at = Date.now(); }
-        } catch (e) { /* offline for a moment */ }
+            const { r, j, ours } = await roomFetch(`${ROOMS}/api/rooms/${room.code}`, { cache: 'no-store' });
+            if (r.status === 404 && ours) return roomGone('the room has closed');
+            if (r.ok && ours) { room.state = j; room.at = Date.now(); }
+        } catch (e) { /* offline for a moment: after a few tries the room side says so */ }
         if (room && !room.up && !document.hidden) roomConnect();
     }
     // this tab's seat: the room, the name, and this room's own question-sharing choice
@@ -979,18 +990,16 @@
         leaveRoom(why || 'the room has closed');
     }
     async function openRoom(name) {
-        const r = await fetch(`${ROOMS}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.error || 'the room didn’t open');
+        const { r, j } = await roomFetch(`${ROOMS}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+        if (!r.ok) throw j.error ? new Error(j.error) : roomDown();
         saveRoomKey(j.code, j.key);
         enterRoom(j.code, j.state.room.reader, j.key, j.state, false);   // a new room always starts private
     }
     async function joinRoom(code, name, share) {
         const c = normCode(code);
         if (!c) throw new Error('a room code is eight letters and numbers');
-        const r = await fetch(`${ROOMS}/api/rooms/${c}`, { cache: 'no-store' });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(r.status === 404 ? 'no open room has that code' : (j.error || 'the room didn’t answer'));
+        const { r, j, ours } = await roomFetch(`${ROOMS}/api/rooms/${c}`, { cache: 'no-store' });
+        if (!r.ok) throw r.status === 404 && ours ? new Error('no open room has that code') : j.error ? new Error(j.error) : roomDown();
         const key = roomKeys()[c] || '';
         let who = key ? j.room.reader : ((name || '').trim().slice(0, 40) || 'a guest');
         if (!key && who === j.room.reader) who = who.slice(0, 32) + ' (guest)';   // room for the suffix at 40 too
@@ -1043,7 +1052,8 @@
                 `${room.share ? 'your question is shared' : 'your question stays private'}</button></div>` : '') +
             `<div class="row"><button type="button" class="pill" data-room-leave aria-label="${reader ? 'Close the room' : 'Leave the room'}">` +
             `${!reader ? 'leave the room' : armed() ? 'tap again to close it for everyone' : 'close the room'}</button></div>` +
-            `<p class="small">${reader ? 'the room erases itself a day after the last turn, or when you close it' : 'seated as ' + esc(room.name)}</p>`;
+            `<p class="small">${!room.up && room.retry >= 3 ? 'the room isn’t answering right now; still trying. Your own table still works'
+                : reader ? 'the room erases itself a day after the last turn, or when you close it' : 'seated as ' + esc(room.name)}</p>`;
     }
     async function roomAct(fn) {
         if (busy) return;
@@ -1121,7 +1131,13 @@
             if (!room.key) return leaveRoom('you left the room');
             if (!armed()) { room.armedAt = Date.now(); return renderRoomPanel(); }
             room.armedAt = 0;
-            return roomAct(async () => { await RoomHouse.close(); roomGone('you closed the room'); });
+            return roomAct(async () => {
+                try { await RoomHouse.close(); } catch (e) {
+                    if (!e.down) throw e;
+                    return leaveRoom('the room couldn’t be reached, so you’ve left it here. It erases itself within a day, or come back to close it');
+                }
+                roomGone('you closed the room');
+            });
         }
         const seat = t.closest('[data-seat]'); if (seat) { setSeat(seat.dataset.seat); return renderSide(); }
         if (t.closest('[data-copy]')) return copyReading();
